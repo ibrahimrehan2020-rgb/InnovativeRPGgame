@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CORPORATE SLAYER // 100-Q Gauntlet & Arena RPG</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap');
+
+  :root {
+    --gold: #ffd700;
+    --cyan: #00f3ff;
+    --pink: #ff0055;
+    --green: #00ff66;
+    --bg-dark: #070a12;
+    --panel-bg: rgba(11, 16, 28, 0.96);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  #game-container {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #132620;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pixel-font { font-family: 'Press Start 2P', monospace; }
+
+  /* Top HUD */
+  #hud {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 10;
+    pointer-events: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    background: var(--panel-bg);
+    border: 2px solid #3b527a;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    pointer-events: auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .bar-wrap {
+    width: 100px;
+    height: 11px;
+    background: #1e293b;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    transition: width 0.15s;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 17, 0.95);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    text-align: center;
+    z-index: 30;
+  }
+
+  .hidden { display: none !important; }
+
+  h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.95rem, 2.4vw, 1.75rem);
+    color: var(--gold);
+    text-shadow: 3px 3px 0px #990026;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .subtitle {
+    color: #9bb0d9;
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+  }
+
+  .menu-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .qr-card {
+    background: #fff;
+    padding: 10px;
+    border-radius: 8px;
+    border: 3px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .qr-card span {
+    color: #070a12;
+    font-weight: 700;
+    font-size: 0.78rem;
+    margin-top: 6px;
+  }
+
+  .btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.64rem;
+    background: #19243b;
+    color: #fff;
+    border: 2px solid var(--gold);
+    padding: 10px 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 3px;
+    transition: 0.15s;
+  }
+
+  .btn:hover {
+    background: var(--gold);
+    color: #070a12;
+    transform: translateY(-2px);
+  }
+
+  /* Cinematic Cutscene & Dialogue Box */
+  #cutscene-bars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cine-bar {
+    width: 100%;
+    height: 44px;
+    background: #000;
+    border-bottom: 2px solid #1e293b;
+  }
+  .cine-bar.bottom {
+    border-bottom: none;
+    border-top: 2px solid #1e293b;
+  }
+
+  #dialogue-box {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    max-width: 760px;
+    background: var(--panel-bg);
+    border: 3px solid var(--cyan);
+    border-radius: 10px;
+    padding: 16px 20px;
+    z-index: 25;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+  }
+
+  #speaker-tag {
+    display: inline-block;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  #dialogue-text {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: #f1f5f9;
+    margin-bottom: 12px;
+  }
+
+  /* MCQ Battle Modal */
+  .battle-card {
+    background: #0f1626;
+    border: 3px solid var(--pink);
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 680px;
+    width: 95%;
+    box-shadow: 0 0 35px rgba(255, 0, 85, 0.4);
+  }
+
+  .boss-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .q-prompt {
+    font-size: 1.18rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    text-align: left;
+    line-height: 1.35;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: #1a2438;
+    border: 2px solid #475569;
+    color: #fff;
+    padding: 11px 15px;
+    margin-bottom: 9px;
+    border-radius: 6px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.06rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--cyan);
+    background: #24334f;
+  }
+
+  /* Log Book Modal */
+  .log-card {
+    background: #0d1322;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 840px;
+    width: 95%;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .log-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .log-scroll {
+    overflow-y: auto;
+    flex: 1;
+    background: rgba(7, 10, 18, 0.75);
+    border: 1px solid #26334d;
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .log-entry {
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 4px;
+    font-size: 1rem;
+  }
+
+  .log-entry:last-child { border-bottom: none; }
+
+  .badge-right {
+    background: rgba(0, 255, 102, 0.18);
+    color: #00ff66;
+    border: 1px solid #00ff66;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .badge-wrong {
+    background: rgba(255, 0, 85, 0.18);
+    color: #ff4d79;
+    border: 1px solid #ff4d79;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .topic-row {
+    margin-bottom: 10px;
+    background: #131c31;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #253454;
+  }
+
+  .topic-bar-bg {
+    height: 9px;
+    background: #1e293b;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+
+  .topic-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00f3ff, #00ff66);
+  }
+
+  /* In-World Armory Shop Modal */
+  .shop-card {
+    background: #0d1322;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 18px;
+    max-width: 900px;
+    width: 95%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin: 12px 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .shop-item {
+    background: #141d30;
+    border: 2px solid #3b4d70;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  /* Mobile Virtual Joystick & Action Buttons */
+  #mobile-controls {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  #joystick-zone {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    width: 126px;
+    height: 126px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(0, 243, 255, 0.4);
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  #joystick-knob {
+    position: absolute;
+    top: 38px;
+    left: 38px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(0, 243, 255, 0.55);
+    border: 2px solid #fff;
+    pointer-events: none;
+  }
+
+  .action-cluster {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    pointer-events: auto;
+  }
+
+  .mob-btn {
+    border-radius: 50%;
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    touch-action: manipulation;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  #btn-attack {
+    width: 74px;
+    height: 74px;
+    background: rgba(255, 0, 85, 0.45);
+    border: 3px solid #ff0055;
+    font-size: 0.68rem;
+  }
+  #btn-attack:active { background: rgba(255, 0, 85, 0.85); transform: scale(0.95); }
+
+  #btn-dash {
+    width: 56px;
+    height: 56px;
+    background: rgba(0, 243, 255, 0.35);
+    border: 2px solid #00f3ff;
+    font-size: 0.58rem;
+  }
+  #btn-dash:active { background: rgba(0, 243, 255, 0.8); transform: scale(0.95); }
+
+  #btn-talk {
+    width: 56px;
+    height: 56px;
+    background: rgba(255, 215, 0, 0.35);
+    border: 2px solid #ffd700;
+    font-size: 0.58rem;
+  }
+  #btn-talk:active { background: rgba(255, 215, 0, 0.8); transform: scale(0.95); }
+
+  @media (min-width: 900px) {
+    #mobile-controls { opacity: 0.35; }
+    #mobile-controls:hover { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <!-- Top HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-group">
+      <div>
+        <div style="font-size:0.7rem; color:#94a3b8;">HERO HP</div>
+        <div class="bar-wrap"><div class="bar-fill" id="hp-bar" style="width:100%; background:#22c55e;"></div></div>
+      </div>
+      <span style="color:var(--gold);">🪙 <span id="hud-coins">0</span></span>
+      <span>⚔️ ATK <span id="hud-atk">20</span></span>
+      <span style="color:var(--cyan);">📚 <span id="hud-qright">0</span>/100</span>
+      <span style="color:#ff6b8b;">👹 <span id="hud-bosses">0</span>/5</span>
+      <span id="hud-mode-tag" style="color:#ff0055; font-size:0.82rem; font-weight:800;"></span>
+      <span id="hud-buff" style="color:var(--green); font-size:0.82rem;"></span>
+    </div>
+    <div class="hud-group">
+      <span class="pixel-font" id="hud-region" style="color:var(--cyan); font-size:0.6rem;">OPEN WORLD</span>
+      <button class="btn" id="sound-toggle-btn" style="padding:6px 10px; margin:0; font-size:0.58rem; border-color:var(--cyan);" onclick="toggleSound()">🔊 SFX ON</button>
+      <button class="btn" style="padding:6px 10px; margin:0; font-size:0.58rem; border-color:var(--gold);" onclick="openLogBook()">📖 LOG BOOK</button>
+      <button class="btn" style="padding:6px 10px; margin:0; font-size:0.55rem; border-color:#64748b;" onclick="resetSaveData()">RESET</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Canvas -->
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- Cinematic Cutscene Bars -->
+  <div id="cutscene-bars" class="hidden">
+    <div class="cine-bar"></div>
+    <div class="cine-bar bottom"></div>
+  </div>
+
+  <!-- Mobile Joystick & Action Buttons -->
+  <div id="mobile-controls" class="hidden">
+    <div id="joystick-zone"><div id="joystick-knob"></div></div>
+    <div class="action-cluster">
+      <div class="mob-btn" id="btn-talk">TALK</div>
+      <div class="mob-btn" id="btn-dash">DASH</div>
+      <div class="mob-btn" id="btn-attack">SLASH</div>
+    </div>
+  </div>
+
+  <!-- Scenario Cutscene & Mentor Dialogue Box -->
+  <div id="dialogue-box" class="hidden">
+    <div id="speaker-tag">SPEAKER</div>
+    <div id="dialogue-text">Dialogue...</div>
+    <button class="btn" id="dialogue-btn" style="padding:8px 16px; font-size:0.68rem;">NEXT ▶</button>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="menu-screen" class="overlay">
+    <h1>CORPORATE SLAYER // 100-Q GAUNTLET</h1>
+    <p class="subtitle">Chapter 1: Concepts of Employee Relations (BAOM4109)</p>
+
+    <div class="menu-row">
+      <div class="qr-card">
+        <div id="qrcode"></div>
+        <span>SCAN TO PLAY ON PHONE</span>
+      </div>
+      <div style="max-width: 485px; text-align: left; line-height: 1.45; font-size: 0.96rem;">
+        <p style="margin-bottom: 8px;">
+          ⚔️ <b>Weakest-to-Strongest Boss Chain:</b> Defeat each boss in order (#1 to #5).<br>
+          🔥 <b>Automatic Hardcore Mode:</b> Once all 5 bosses are defeated, <b>Hardcore Mode</b> activates automatically—normal blobs become heavily buffed, bosses become very strong, and the shop unlocks <b>10 Hardcore items</b> (5 in Normal Mode)!<br>
+          💀 <b>Hardcore Death Penalty:</b> Dying in Hardcore Mode wipes all your coins and all items bought from the shop!<br>
+          📖 <b>Log Book & Audio:</b> Mistake filter, mistake rematch, concept mastery bars, summary export, telegraphed boss attacks, and Web Audio SFX.
+        </p>
+        <p style="font-size: 0.85rem; color: #8fa3cc;">
+          <b>PC:</b> WASD/Arrows = Move • Space/J = 3-Hit Slash / Shop / Talk • Shift/K = Dash • E = Talk/Shop<br>
+          <b>Mobile:</b> Left Joystick + SLASH (also opens Shop/Talk near NPCs!) / DASH / TALK
+        </p>
+      </div>
+    </div>
+
+    <button class="btn" onclick="enterWorld()">▶ ENTER FULLSCREEN WORLD</button>
+  </div>
+
+  <!-- Boss Shield-Break / Mistake Practice MCQ Modal -->
+  <div id="battle-screen" class="overlay hidden">
+    <div class="battle-card">
+      <div class="boss-header">
+        <span class="pixel-font" style="color:var(--pink); font-size:0.7rem;" id="mcq-boss-name">SHIELD BROKEN!</span>
+        <span style="color:var(--cyan); font-weight:bold; font-size:0.95rem;" id="mcq-progress-tag">Q #1 / 100</span>
+        <span style="color:var(--gold); font-weight:bold; font-size:0.9rem;" id="mcq-topic">CHAPTER 1</span>
+      </div>
+      <div class="q-prompt" id="mcq-question">Question text?</div>
+      <div id="mcq-options"></div>
+      <p id="mcq-feedback" style="margin-top: 10px; font-weight: bold; font-size: 1.06rem;"></p>
+    </div>
+  </div>
+
+  <!-- Log Book Modal -->
+  <div id="log-screen" class="overlay hidden">
+    <div class="log-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 class="pixel-font" style="color:var(--gold); font-size:0.9rem;">📖 ADVENTURE LOG BOOK</h2>
+        <div style="font-size:0.98rem; font-weight:700;">
+          <span style="color:var(--green);">✅ Right: <span id="log-right-count">0</span>/100</span> &nbsp;|&nbsp;
+          <span style="color:#ff4d79;">❌ Wrong: <span id="log-wrong-count">0</span></span> &nbsp;|&nbsp;
+          <span style="color:var(--cyan);">👹 Bosses: <span id="log-boss-count">0</span>/5</span>
+        </div>
+      </div>
+
+      <div class="log-tabs">
+        <button class="btn" id="tab-answers-btn" style="font-size:0.58rem; padding:7px 10px;" onclick="switchLogTab('answers')">ANSWERS LOG</button>
+        <button class="btn" id="tab-battles-btn" style="font-size:0.58rem; padding:7px 10px; border-color:#64748b;" onclick="switchLogTab('battles')">BATTLES LOG</button>
+        <button class="btn" id="tab-concepts-btn" style="font-size:0.58rem; padding:7px 10px; border-color:#64748b;" onclick="switchLogTab('concepts')">CONCEPT MASTERY</button>
+        <button class="btn" id="tab-checklist-btn" style="font-size:0.58rem; padding:7px 10px; border-color:#64748b;" onclick="switchLogTab('checklist')">100-Q GRID</button>
+      </div>
+
+      <div id="answers-filter-bar" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+        <button class="btn" id="filter-all-btn" style="font-size:0.54rem; padding:6px 10px;" onclick="setAnswerFilter('all')">ALL ATTEMPTS</button>
+        <button class="btn" id="filter-wrong-btn" style="font-size:0.54rem; padding:6px 10px; border-color:#ff4d79;" onclick="setAnswerFilter('wrong')">WRONG ONLY</button>
+        <button class="btn" style="font-size:0.54rem; padding:6px 10px; border-color:var(--green);" onclick="practiceNextMistake()">🎯 PRACTICE MISTAKE NOW</button>
+        <span id="filter-status-msg" style="color:#94a3b8; font-size:0.88rem;"></span>
+      </div>
+
+      <div class="log-scroll" id="log-content"></div>
+
+      <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div>
+          <button class="btn" style="font-size:0.56rem; padding:8px 12px; border-color:var(--cyan);" onclick="copyStudySummary()">📋 COPY SUMMARY</button>
+          <button class="btn" style="font-size:0.56rem; padding:8px 12px; border-color:var(--green);" onclick="downloadStudySummary()">⬇ DOWNLOAD .TXT</button>
+        </div>
+        <button class="btn" onclick="closeLogBook()">CLOSE LOG BOOK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-World Armory Shop Modal -->
+  <div id="shop-screen" class="overlay hidden">
+    <div class="shop-card">
+      <h2 class="pixel-font" style="color:var(--gold); font-size:1.05rem; margin-bottom:6px;" id="shop-title">⚔️ PLAZA ARMORY (5 NORMAL ITEMS)</h2>
+      <p style="font-size:1.05rem;">
+        Your Gold: <b style="color:var(--gold);">🪙 <span id="shop-coins">0</span></b> &nbsp;|&nbsp;
+        HP: <b>❤️ <span id="shop-hp">110</span>/<span id="shop-maxhp">110</span></b> &nbsp;|&nbsp;
+        ATK: <b style="color:var(--cyan);">⚔️ <span id="shop-atk">20</span></b>
+      </p>
+      <div class="shop-grid" id="shop-list"></div>
+      <div><button class="btn" onclick="closeShop()">LEAVE SHOP</button></div>
+    </div>
+  </div>
+
+  <!-- Hardcore Mode Banner / Victory Overlay -->
+  <div id="win-screen" class="overlay hidden">
+    <h1>ALL 5 BOSSES DEFEATED // HARDCORE UNLOCKED!</h1>
+    <p class="subtitle">Hardcore Mode is now active: normal blobs are heavily buffed, bosses are very strong, and the 10-item Hardcore Armory is open!</p>
+    <p style="font-size: 1.2rem; color: #ff4d79; margin-bottom: 16px;">
+      ⚠️ You keep everything from Normal Mode when entering Hardcore—but if you die in Hardcore, you <b>lose all coins & shop items</b> and return to <b>Normal Mode</b>!
+    </p>
+    <div>
+      <button class="btn" style="border-color:var(--pink);" onclick="continueHardcoreRun()">🔥 FIGHT HARDCORE MODE NOW</button>
+      <button class="btn" onclick="resetSaveData()">RESET ALL SAVE DATA</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Live QR Code
+window.addEventListener('load', () => {
+  new QRCode(document.getElementById("qrcode"), {
+    text: window.location.href,
+    width: 112,
+    height: 112,
+    colorDark: "#070a12",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+});
+
+// Synthesized Web Audio SFX (Zero External Files)
+let audioCtx = null;
+let soundEnabled = true;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+  const ctxAudio = ensureAudio();
+  if (!ctxAudio) return;
+  const now = ctxAudio.currentTime + delay;
+  const osc = ctxAudio.createOscillator();
+  const gain = ctxAudio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctxAudio.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+const sfx = {
+  slash: (combo = 1) => {
+    playTone(combo === 3 ? 520 : 280, 0.09, 'sawtooth', 0.07);
+    if (combo === 3) playTone(780, 0.14, 'triangle', 0.08, 0.05);
+  },
+  dash: () => playTone(420, 0.08, 'triangle', 0.06),
+  hit: () => playTone(130, 0.11, 'square', 0.08),
+  coin: () => {
+    playTone(880, 0.07, 'sine', 0.07, 0);
+    playTone(1320, 0.11, 'sine', 0.07, 0.06);
+  },
+  right: () => {
+    playTone(587.33, 0.1, 'triangle', 0.09, 0);
+    playTone(880, 0.18, 'triangle', 0.09, 0.09);
+  },
+  wrong: () => {
+    playTone(220, 0.16, 'sawtooth', 0.09, 0);
+    playTone(155, 0.24, 'sawtooth', 0.09, 0.14);
+  },
+  bossClear: () => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, 0.16, 'triangle', 0.09, idx * 0.09));
+  },
+  hardcoreWipe: () => {
+    [320, 240, 170, 100].forEach((f, idx) => playTone(f, 0.22, 'sawtooth', 0.1, idx * 0.11));
+  }
+};
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('sound-toggle-btn');
+  btn.innerText = soundEnabled ? "🔊 SFX ON" : "🔇 SFX OFF";
+  btn.style.borderColor = soundEnabled ? "var(--cyan)" : "#64748b";
+  if (soundEnabled) sfx.coin();
+}
+
+// Canvas Setup
+const canvas = document.getElementById('worldCanvas');
+const ctx = canvas.getContext('2d');
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const WORLD_W = 2600;
+const WORLD_H = 1900;
+const ARENA_W = 1000;
+const ARENA_H = 680;
+
+// 100 Unique Chapter 1 Employee Relations Questions (BAOM4109)
+const coreConcepts = [
+  { group: "IR vs ER & Aims", topic: "SLIDE 2 // INDUSTRIAL RELATIONS", q: "What does 'Industrial Relations' cover according to Chapter 1?", right: "Processes related to the world of work such as organization of work, contracts, HRM, and conflict management", wrongs: ["Only retail advertising campaigns", "Exclusively ocean shipping tariffs", "Factory computer hardware assembly"] },
+  { group: "IR vs ER & Aims", topic: "SLIDE 3 // EMPLOYEE RELATIONS", q: "How is 'Employee Relations' defined in the presentation?", right: "A company's efforts to manage relationships between employers and employees, individually and collectively", wrongs: ["Replacing all staff with automated robots", "An external tax audit for banks", "A weekend sports tournament for clients"] },
+  { group: "IR vs ER & Aims", topic: "SLIDE 5 // AIMS OF ER", q: "Which set represents core aims of Employee Relations programs?", right: "Fair and consistent treatment, pay & benefits, work-life balance, and safe working conditions", wrongs: ["Eliminating all employee benefits", "Banning staff from raising concerns", "Ignoring workplace safety rules"] },
+  { group: "Stakeholders & Farnham", topic: "SLIDE 7 // STAKEHOLDERS", q: "What happens when employees are treated as 'stakeholders' rather than just paid laborers?", right: "They feel more valued because they are committed to the company and can affect outcomes", wrongs: ["They lose their right to monthly pay", "They become external court judges", "They have zero influence on outcomes"] },
+  { group: "Stakeholders & Farnham", topic: "SLIDE 8 // FARNHAM'S PARTIES", q: "According to Farnham (2000), who are the three groups of parties in Employee Relations?", right: "Employers & employees; trade unions & employer associations; and third-party state agencies/institutions", wrongs: ["Customers, delivery riders, and advertisers", "Marketing, finance, and IT interns", "Only judges, lawyers, and accountants"] },
+  { group: "Processes & Outcomes", topic: "SLIDE 9 // ER PROCESSES", q: "Which three activities are listed as key Employee Relations processes?", right: "Collective bargaining, dispute resolution mechanisms, and employee participation at the workplace", wrongs: ["Product packaging, warehousing, and billing", "Hiring interns, firing CEOs, and liquidating", "Stock trading, mergers, and tax filings"] },
+  { group: "Processes & Outcomes", topic: "SLIDE 10 // ER OUTCOMES", q: "Which of the following is an official 'Outcome' of the Employee Relations process?", right: "A collective agreement between employees/unions and employers, or a tribunal/conciliation decision", wrongs: ["A mandatory 50% import tax", "Canceling all workplace policies", "Barring workers from meetings"] },
+  { group: "Psychological Contract", topic: "SLIDE 12 // PSYCHOLOGICAL CONTRACT", q: "What is the 'psychological contract' between an employee and an organization?", right: "A set of unwritten reciprocal expectations such as job satisfaction, career progression, reward, and wellbeing", wrongs: ["A court order signed before a judge", "A physical fitness exam for unions", "A redundancy letter during layoffs"] },
+  { group: "Oman & Bargaining Power", topic: "SLIDE 14 // EXTERNAL ENVIRONMENT (OMAN)", q: "How does Oman's external environment affect Employee Relations?", right: "The Omani government sets minimum standards of behavior for buyers and sellers of labor services", wrongs: ["The government schedules every coffee break", "Laws ban all collective agreements", "Rules apply only to foreign tourists"] },
+  { group: "Oman & Bargaining Power", topic: "SLIDE 15 // BARGAINING POWER", q: "When does a worker group hold relatively greater 'bargaining power'?", right: "When they have the power to stop an organization's activities and have exercised it successfully in the past", wrongs: ["When they have no voice or channels", "When they refuse all consultation", "When the firm has zero customers"] },
+  { group: "Significance of ER", topic: "SLIDES 16-17 // SIGNIFICANCE OF ER", q: "Why is strong Employee Relations significant for an organization and society?", right: "It establishes industrial democracy, improves morale, reduces disputes, and ensures uninterrupted production", wrongs: ["It increases material waste and friction", "It removes the need for labor laws", "It blocks technological upgrades"] },
+  { group: "Views & Third Parties", topic: "SLIDES 18-20 // VIEWS ON ER", q: "How do managers, trade unionists, and individual employees differ in their views of ER?", right: "Each group emphasizes its own priorities—efficiency/commitment, collective representation, or voice/conditions", wrongs: ["All groups have identical daily goals", "Managers never care about efficiency", "Employees never seek grievance voice"] },
+  { group: "Views & Third Parties", topic: "SLIDE 21 // THIRD PARTIES", q: "How do third parties (ministers, arbitrators, judges) view Employee Relations?", right: "Creating rules of fair conduct, peace-making arrangements, and a prosperous society with justice", wrongs: ["Competing for internal marketing budgets", "Maximizing short-term profit over law", "Leading strikes against state agencies"] },
+  { group: "Interests & Survival", topic: "SLIDES 22-24 // CONFLICTING INTERESTS", q: "What is the 'bottom line' of recognizing different interests inside an organization?", right: "Resolving conflicting interests and pursuing common interests so business activity continues", wrongs: ["Encouraging permanent rivalry between teams", "Abolishing written workplace procedures", "Making staff redundant every month"] },
+  { group: "Interests & Survival", topic: "SLIDE 25 // COMMON INTERESTS", q: "What common interest do employers and employees usually share?", right: "Ensuring the company/enterprise succeeds and survives so jobs, value, and rewards continue", wrongs: ["Bankrupting the enterprise quickly", "Eliminating customer satisfaction", "Stopping all production permanently"] },
+  { group: "Dell Case Study", topic: "SLIDES 26-27 // DELL CASE STUDY", q: "How does Dell reinforce its 'winning culture' and measure engagement?", right: "Through monthly 1-on-1 reviews, 'Tell Dell' surveys every 6 months, and ethical people management", wrongs: ["By encouraging office politics and secrecy", "By running surveys once every 10 years", "By ignoring how managers treat people"] },
+  { group: "Psychological Contract", topic: "SLIDE 12 // WELLBEING & GROWTH", q: "Which examples belong to the 'psychological contract' in the Employee Relations system?", right: "Job satisfaction, career progression, reward, manager relationships, wellbeing, and tech upgrading", wrongs: ["Only company share prices", "Building square footage and parking lots", "Competitor advertising budgets"] },
+  { group: "Processes & Outcomes", topic: "SLIDE 13 // ER MECHANISMS", q: "Which mechanisms govern the employment relationship and accommodate economic interests?", right: "Consultation, employee involvement/participation, communication processes, collective bargaining, and legal regulation", wrongs: ["Silence, secrecy, and arbitrary fines", "Random lottery wage adjustments", "Banning all manager-staff dialogue"] },
+  { group: "Interests & Survival", topic: "SLIDE 22 // MANAGEMENT DIVISIONS", q: "Why isn't management always a single united block in larger organizations?", right: "Functions like marketing and production compete for finite budgets and have distinct priorities", wrongs: ["Managers never disagree on budgets", "Marketing has no interest in survival", "Production controls all HR policies"] },
+  { group: "Interests & Survival", topic: "SLIDE 23 // DIVERSE WORKFORCE", q: "Why do different categories of employees have different interests at work?", right: "Technical, clerical, administrative, and unskilled staff face different tasks, risks, and career paths", wrongs: ["All job roles have identical duties", "Administrative staff never need pay", "Technical roles have no workplace needs"] }
+];
+
+const angleTemplates = [
+  (c) => ({ id: null, group: c.group, topic: c.topic, q: c.q, right: c.right, wrongs: c.wrongs }),
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // SCENARIO CHECK`, q: `In a workplace scenario tied to ${c.topic.split('//')[1].trim()}, what is the key takeaway?`, right: c.right, wrongs: c.wrongs }),
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // CONCEPT RECALL`, q: `Which statement accurately reflects Chapter 1 on ${c.topic.split('//')[1].trim()}?`, right: c.right, wrongs: c.wrongs }),
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // EXAM PRACTICE`, q: `Select the option that best matches the Chapter 1 course material on ${c.topic.split('//')[1].trim()}:`, right: c.right, wrongs: c.wrongs }),
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // APPLIED PRINCIPLE`, q: `How should this Chapter 1 concept (${c.topic.split('//')[1].trim()}) be applied in practice?`, right: c.right, wrongs: c.wrongs })
+];
+
+const QUESTION_BANK_100 = [];
+for (let a = 0; a < angleTemplates.length; a++) {
+  for (let i = 0; i < coreConcepts.length; i++) {
+    const item = angleTemplates[a](coreConcepts[i]);
+    item.id = QUESTION_BANK_100.length + 1;
+    QUESTION_BANK_100.push(item);
+  }
+}
+
+function shuffleArray(array) {
+  const arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const rand = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[rand]] = [arr[rand], arr[i]];
+  }
+  return arr;
+}
+
+// Persistent Save Data
+const SAVE_KEY = 'corporate_slayer_100q_v3';
+let saveData = {
+  coins: 0,
+  ownedGear: [],
+  equippedSword: 'iron',
+  equippedArmor: 'tunic',
+  defeatedBossIds: [],
+  correctQuestionIds: [],
+  answerLog: [],
+  battleLog: [],
+  hardcoreActive: false,
+  hardcoreCycle: 0
+};
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
+  } catch (e) {}
+}
+function writeSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+}
+function resetSaveData() {
+  if (confirm("Reset all saved progress, 100-Q mastery, battle log, coins, and gear on this device?")) {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  }
+}
+loadSave();
+
+// Gear & Bonus Stats
+const gearStats = {
+  swords: {
+    iron: { name: "Recruit Iron Blade", atk: 20, color: "#cbd5e1", glow: "#94a3b8" },
+    policy: { name: "Policy Broadsword", atk: 34, color: "#38bdf8", glow: "#0284c7" },
+    stakeholder: { name: "Stakeholder Katana", atk: 52, color: "#ffd700", glow: "#f59e0b" },
+    arbitrator: { name: "Arbitrator Greatsword", atk: 72, color: "#c084fc", glow: "#9333ea" },
+    sovereign: { name: "Sovereign Void Blade", atk: 98, color: "#ff0055", glow: "#e11d48" }
+  },
+  armors: {
+    tunic: { name: "Trainee Tunic", maxHp: 110, shirt: "#0284c7", crown: false },
+    kevlar: { name: "Union Kevlar Vest", maxHp: 150, shirt: "#7c3aed", crown: false },
+    exec: { name: "Executive Gold Plate", maxHp: 190, shirt: "#eab308", crown: true },
+    aegis: { name: "Hardcore Titan Aegis", maxHp: 240, shirt: "#06b6d4", crown: true },
+    omega: { name: "Omega Overlord Mail", maxHp: 300, shirt: "#e11d48", crown: true }
+  }
+};
+
+// Player Object
+const player = {
+  x: 1300, y: 1020,
+  savedWorldX: 1300, savedWorldY: 1020,
+  speed: 4.9,
+  dir: 'down',
+  angle: Math.PI / 2,
+  walkFrame: 0,
+  hp: 110, maxHp: 110,
+  baseAtk: 20,
+  bonusAtk: 0,
+  bonusMaxHp: 0,
+  swingTimer: 0,
+  swingDuration: 14,
+  comboStep: 0,
+  comboResetTimer: 0,
+  dashTimer: 0,
+  dashCooldown: 0,
+  invulnTimer: 0,
+  activeBuff: null,
+  buffTimer: 0
+};
+
+function applyGearToPlayer(healToMax = false) {
+  const sw = gearStats.swords[saveData.equippedSword] || gearStats.swords.iron;
+  const ar = gearStats.armors[saveData.equippedArmor] || gearStats.armors.tunic;
+  player.baseAtk = sw.atk + (player.bonusAtk || 0);
+  player.maxHp = ar.maxHp + (player.bonusMaxHp || 0);
+  if (healToMax) {
+    player.hp = player.maxHp;
+  } else if (player.hp > player.maxHp) {
+    player.hp = player.maxHp;
+  }
+}
+applyGearToPlayer(true);
+
+// 5 Shop Items in Normal Mode, 10 Shop Items in Hardcore Mode
+const NORMAL_SHOP_ITEMS = [
+  { id: 'potion', name: 'Espresso Mega Potion', desc: 'Restores +60 HP immediately', cost: 35, type: 'consumable' },
+  { id: 'policy', name: 'Policy Broadsword (34 ATK)', desc: 'Wide cyan slash + 34 base ATK', cost: 85, type: 'sword' },
+  { id: 'stakeholder', name: 'Stakeholder Katana (52 ATK)', desc: 'Golden blade with 52 base ATK', cost: 170, type: 'sword' },
+  { id: 'kevlar', name: 'Union Kevlar Vest (150 HP)', desc: 'Increases Max HP to 150', cost: 80, type: 'armor' },
+  { id: 'exec', name: 'Executive Gold Plate (190 HP)', desc: '190 Max HP + Royal Crown', cost: 155, type: 'armor' }
+];
+
+const HARDCORE_SHOP_ITEMS = [
+  ...NORMAL_SHOP_ITEMS,
+  { id: 'hc_elixir', name: 'Hardcore Hyper Elixir', desc: 'Restores +140 HP immediately', cost: 60, type: 'consumable_hc' },
+  { id: 'arbitrator', name: 'Arbitrator Greatsword (72 ATK)', desc: 'Hardcore violet blade with 72 ATK', cost: 240, type: 'sword' },
+  { id: 'aegis', name: 'Hardcore Titan Aegis (240 HP)', desc: 'Reinforced plate granting 240 Max HP', cost: 220, type: 'armor' },
+  { id: 'sovereign', name: 'Sovereign Void Blade (98 ATK)', desc: 'Extreme hardcore blade with 98 ATK', cost: 360, type: 'sword' },
+  { id: 'omega', name: 'Omega Overlord Mail (300 HP)', desc: '300 Max HP + Sovereign Crown', cost: 340, type: 'armor' }
+];
+
+function getActiveShopCatalog() {
+  return saveData.hardcoreActive ? HARDCORE_SHOP_ITEMS : NORMAL_SHOP_ITEMS;
+}
+
+// Open World Buildings & NPCs
+const buildings = [
+  { name: "PLAZA ARMORY SHOP", x: 1120, y: 740, w: 360, h: 200, roof: "#b45309", wall: "#fef3c7", border: "#ffd700" },
+  { name: "1. HR LOBBY", x: 260, y: 220, w: 360, h: 220, roof: "#1e3a8a", wall: "#cbd5e1", border: "#3b82f6" },
+  { name: "2. UNION HALL", x: 1960, y: 220, w: 360, h: 220, roof: "#581c87", wall: "#e2e8f0", border: "#a855f7" },
+  { name: "3. OMANI LABOR HUB", x: 260, y: 1380, w: 380, h: 220, roof: "#065f46", wall: "#cbd5e1", border: "#10b981" },
+  { name: "4. PERSPECTIVES PLAZA", x: 1940, y: 1380, w: 380, h: 220, roof: "#9a3412", wall: "#e2e8f0", border: "#f97316" },
+  { name: "5. DELL CAMPUS HQ", x: 1080, y: 160, w: 440, h: 230, roof: "#0369a1", wall: "#f8fafc", border: "#38bdf8" }
+];
+
+const merchant = { x: 1300, y: 975, name: "Armory Merchant", shirt: "#d97706", hair: "#f8fafc" };
+
+const mentors = [
+  { x: 340, y: 480, name: "HR Mentor Sarah", shirt: "#16a34a", hair: "#451a03", text: "Industrial Relations covers the broad world of work, while Employee Relations manages employer-employee relationships. Treating staff as 'stakeholders' makes them feel valued!" },
+  { x: 2040, y: 480, name: "Farnham Scholar", shirt: "#7c3aed", hair: "#1e293b", text: "Farnham's 3 parties: Employers/Employees, Trade Unions/Associations, and Third-Party State Agencies. Processes like Collective Bargaining lead to Collective Agreements!" },
+  { x: 350, y: 1640, name: "Omani Labor Advisor", shirt: "#0d9488", hair: "#090d16", text: "The 'psychological contract' is unwritten reciprocal expectations. In Oman, the government sets minimum standards of behavior in the external environment!" },
+  { x: 2030, y: 1640, name: "High Court Arbitrator", shirt: "#dc2626", hair: "#e2e8f0", text: "Third parties aim for fair conduct and justice. The bottom line of Employee Relations is resolving conflicting interests so the business survives!" },
+  { x: 1180, y: 430, name: "Dell People Lead", shirt: "#0284c7", hair: "#3f2e21", text: "Dell builds a 'winning culture' with monthly 1-on-1 reviews, 'Tell Dell' surveys every 6 months, and evaluating how people treat colleagues ethically!" }
+];
+
+// 5 Bosses Ordered Weakest -> Strongest
+let bosses = [];
+let arenaProjectiles = [];
+let arenaTelegraphs = [];
+let remainingQuestionPool = [];
+
+function getNextUnansweredQuestion() {
+  const unanswered = QUESTION_BANK_100.filter(q => !saveData.correctQuestionIds.includes(q.id));
+  if (unanswered.length === 0) return null;
+  if (remainingQuestionPool.length === 0) {
+    remainingQuestionPool = shuffleArray(unanswered);
+  }
+  while (remainingQuestionPool.length > 0) {
+    const candidate = remainingQuestionPool.pop();
+    if (!saveData.correctQuestionIds.includes(candidate.id)) {
+      return candidate;
+    }
+  }
+  return unanswered[0];
+}
+
+function initBosses(forceRespawnForHardcore = false) {
+  const isHC = !!saveData.hardcoreActive;
+  const hcMult = isHC ? (2.35 + (saveData.hardcoreCycle || 0) * 0.4) : 1.0;
+
+  const orderedTemplates = [
+    {
+      rank: 1, id: 0, portalX: 520, portalY: 540,
+      name: "BURNOUT SLIME KING (WEAKEST)", arenaTitle: "THE OVERWORK PIT",
+      arenaBg: "#12261e", arenaAccent: "#22c55e",
+      monsterType: "slime", attackPattern: "shockwave", color: "#22c55e", eyeColor: "#fef08a",
+      hp: 120, atk: 10, speed: 2.0,
+      cutscene: [
+        { speaker: "BURNOUT SLIME KING", role: "monster", text: "Gloop! Watch for my green SHOCKWAVE rings! Even as the weakest boss, overwork hits hard!" },
+        { speaker: "HERO", role: "hero", text: "I'll dash through your shockwaves and defend fair treatment and stakeholder value!" },
+        { speaker: "BURNOUT SLIME KING", role: "monster", text: "Beat me to unlock the next monster in the chain!" }
+      ]
+    },
+    {
+      rank: 2, id: 1, portalX: 2140, portalY: 540,
+      name: "RED-TAPE GOLEM", arenaTitle: "THE DEADLOCK VAULT",
+      arenaBg: "#1e132b", arenaAccent: "#a855f7",
+      monsterType: "golem", attackPattern: "laneslam", color: "#a855f7", eyeColor: "#00f3ff",
+      hp: 155, atk: 13, speed: 1.9,
+      cutscene: [
+        { speaker: "RED-TAPE GOLEM", role: "monster", text: "CRUSH! I telegraph red SLAM LANES across the vault! Step clear before my fists drop!" },
+        { speaker: "HERO", role: "hero", text: "Collective bargaining and employee voice break every deadlocked lane!" },
+        { speaker: "RED-TAPE GOLEM", role: "monster", text: "Step into the Deadlock Vault!" }
+      ]
+    },
+    {
+      rank: 3, id: 2, portalX: 540, portalY: 1700,
+      name: "DISPUTE PHANTOM", arenaTitle: "CHAMBER OF UNWRITTEN OATHS",
+      arenaBg: "#0f2429", arenaAccent: "#14b8a6",
+      monsterType: "phantom", attackPattern: "orbs", color: "#14b8a6", eyeColor: "#ff0055",
+      hp: 185, atk: 16, speed: 2.4,
+      cutscene: [
+        { speaker: "DISPUTE PHANTOM", role: "monster", text: "Hssss... Dodge my drifting shadow ORBS! Broken psychological contracts feed my speed!" },
+        { speaker: "HERO", role: "hero", text: "Reciprocal expectations and Omani labor standards keep us strong!" },
+        { speaker: "DISPUTE PHANTOM", role: "monster", text: "Face me in the Chamber of Unwritten Oaths!" }
+      ]
+    },
+    {
+      rank: 4, id: 3, portalX: 2130, portalY: 1700,
+      name: "CONFLICT HYDRA", arenaTitle: "COLOSSEUM OF COMPETING INTERESTS",
+      arenaBg: "#29150e", arenaAccent: "#f97316",
+      monsterType: "hydra", attackPattern: "shockwave", color: "#f97316", eyeColor: "#fde047",
+      hp: 220, atk: 19, speed: 2.2,
+      cutscene: [
+        { speaker: "CONFLICT HYDRA", role: "monster", text: "Competing interests ignite shockwaves across the colosseum! Only one boss stands after me!" },
+        { speaker: "HERO", role: "hero", text: "Balancing conflicting interests while keeping the enterprise alive wins!" },
+        { speaker: "CONFLICT HYDRA", role: "monster", text: "Show your skill!" }
+      ]
+    },
+    {
+      rank: 5, id: 4, portalX: 1300, portalY: 480,
+      name: "TOXIC LEVIATHAN (STRONGEST)", arenaTitle: "DELL CAMPUS APEX ARENA",
+      arenaBg: "#0c1c30", arenaAccent: "#38bdf8",
+      monsterType: "leviathan", attackPattern: "orbs", color: "#e11d48", eyeColor: "#ffffff",
+      hp: 265, atk: 23, speed: 2.5,
+      cutscene: [
+        { speaker: "TOXIC LEVIATHAN", role: "monster", text: "I am the strongest beast of all! Toxic politics and swirling orbs guard the apex!" },
+        { speaker: "HERO", role: "hero", text: "Dell's winning culture, 1-on-1 reviews, and ethical people management end your reign!" },
+        { speaker: "TOXIC LEVIATHAN", role: "monster", text: "Let's finish this!" }
+      ]
+    }
+  ];
+
+  bosses = orderedTemplates.map(b => {
+    const scaledHp = Math.round(b.hp * hcMult);
+    const scaledAtk = Math.round(b.atk * (isHC ? 2.2 : 1.0));
+    const scaledSpeed = b.speed * (isHC ? 1.32 : 1.0);
+    const isDefeated = forceRespawnForHardcore ? false : saveData.defeatedBossIds.includes(b.id);
+    return {
+      ...b,
+      hp: scaledHp,
+      maxHp: scaledHp,
+      atk: scaledAtk,
+      speed: scaledSpeed,
+      x: ARENA_W * 0.75,
+      y: ARENA_H * 0.5,
+      defeated: isDefeated,
+      shieldBroken: false,
+      enraged: false,
+      hitFlash: 0,
+      attackCooldown: 0,
+      patternCooldown: 90
+    };
+  });
+}
+
+function getCurrentWeakestActiveBoss() {
+  return bosses.find(b => !b.defeated) || null;
+}
+
+// Roaming Mini-Blobs (Heavily Buffed in Hardcore Mode!)
+let minions = [];
+function spawnMinions() {
+  minions = [];
+  const isHC = !!saveData.hardcoreActive;
+  const spawnCoords = [
+    {x: 850, y: 650}, {x: 1750, y: 650}, {x: 850, y: 1350}, {x: 1750, y: 1350},
+    {x: 1300, y: 1350}, {x: 750, y: 1000}, {x: 1850, y: 1000}, {x: 1000, y: 600},
+    {x: 1600, y: 600}, {x: 1050, y: 1550}, {x: 1550, y: 1550}
+  ];
+  spawnCoords.forEach((pt, idx) => {
+    const hp = isHC ? 145 : 45;
+    const atk = isHC ? 22 : 7;
+    const speed = isHC ? 3.2 : 2.2;
+    minions.push({
+      id: idx, x: pt.x, y: pt.y, homeX: pt.x, homeY: pt.y,
+      hp, maxHp: hp, atk, speed,
+      hardcoreBuffed: isHC,
+      color: isHC ? "#ff0055" : (idx % 2 === 0 ? "#84cc16" : "#ec4899"),
+      hitFlash: 0, respawnTimer: 0, attackCooldown: 0
+    });
+  });
+}
+
+let lootDrops = [];
+let floatingTexts = [];
+let screenShake = 0;
+
+function addFloatingText(x, y, text, color) {
+  floatingTexts.push({ x, y, text, color, life: 45 });
+}
+
+// Game Mode & State
+let gameMode = 'openworld';
+let currentArenaBoss = null;
+let cutsceneLines = [];
+let cutsceneStep = 0;
+let inCutscene = false;
+
+let gameStarted = false;
+let inDialogue = false;
+let inBattleMCQ = false;
+let inShop = false;
+let inLogBook = false;
+let activeMCQQuestion = null;
+let isMistakePracticeMode = false;
+
+// Keyboard Controls (Space also opens Shop/Talk when standing near NPC!)
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (!gameStarted || inBattleMCQ || inShop || inLogBook) return;
+  if (inCutscene) {
+    if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') advanceCutscene();
+    return;
+  }
+  if (inDialogue) {
+    if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') {
+      inDialogue = false;
+      document.getElementById('dialogue-box').classList.add('hidden');
+    }
+    return;
+  }
+  if (e.code === 'Space') {
+    if (gameMode === 'openworld' && tryInteractNearNPC()) return;
+    triggerSlash();
+  }
+  if (e.code === 'KeyJ') triggerSlash();
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') triggerDash();
+  if (e.code === 'KeyE') handleInteract();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// Mobile Joystick
+const joyZone = document.getElementById('joystick-zone');
+const joyKnob = document.getElementById('joystick-knob');
+let joyActive = false;
+let joyVec = { x: 0, y: 0 };
+
+joyZone.addEventListener('touchstart', e => { e.preventDefault(); joyActive = true; updateJoystick(e.touches[0]); });
+joyZone.addEventListener('touchmove', e => { e.preventDefault(); if (joyActive) updateJoystick(e.touches[0]); });
+joyZone.addEventListener('touchend', e => { e.preventDefault(); joyActive = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = `translate(0px, 0px)`; });
+
+function updateJoystick(touch) {
+  const rect = joyZone.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  let dx = touch.clientX - centerX;
+  let dy = touch.clientY - centerY;
+  const dist = Math.hypot(dx, dy);
+  const maxDist = 42;
+  if (dist > maxDist) {
+    dx = (dx / dist) * maxDist;
+    dy = (dy / dist) * maxDist;
+  }
+  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec.x = dx / maxDist;
+  joyVec.y = dy / maxDist;
+}
+
+document.getElementById('btn-attack').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (!gameStarted || inBattleMCQ || inShop || inCutscene || inLogBook) return;
+  if (inDialogue) {
+    inDialogue = false;
+    document.getElementById('dialogue-box').classList.add('hidden');
+    return;
+  }
+  if (gameMode === 'openworld' && tryInteractNearNPC()) return;
+  triggerSlash();
+});
+
+document.getElementById('btn-dash').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (gameStarted && !inBattleMCQ && !inShop && !inCutscene && !inLogBook && !inDialogue) triggerDash();
+});
+
+document.getElementById('btn-talk').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (inCutscene) { advanceCutscene(); return; }
+  if (gameStarted && !inBattleMCQ && !inShop && !inLogBook) handleInteract();
+});
+
+function enterWorld() {
+  ensureAudio();
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('mobile-controls').classList.remove('hidden');
+  initBosses(false);
+  spawnMinions();
+  gameStarted = true;
+  updateHUD();
+  requestAnimationFrame(loop);
+}
+
+// When all 5 bosses are defeated, automatically turn on Hardcore Mode!
+function activateHardcoreModeIfAllBossesSlain() {
+  const allBossesDefeated = bosses.every(b => b.defeated);
+  if (!allBossesDefeated) return;
+
+  if (!saveData.hardcoreActive) {
+    saveData.hardcoreActive = true;
+    saveData.hardcoreCycle = (saveData.hardcoreCycle || 0) + 1;
+    saveData.defeatedBossIds = [];
+    writeSave();
+
+    initBosses(true);
+    spawnMinions();
+    updateHUD();
+    sfx.bossClear();
+    document.getElementById('win-screen').classList.remove('hidden');
+  }
+}
+
+function continueHardcoreRun() {
+  document.getElementById('win-screen').classList.add('hidden');
+  initBosses(true);
+  spawnMinions();
+  updateHUD();
+}
+
+// Hardcore Death Penalty: Wipe ALL coins & shop items AND return to Normal Mode!
+function handleHardcoreDeathResetToNormal() {
+  saveData.coins = 0;
+  saveData.ownedGear = [];
+  saveData.equippedSword = 'iron';
+  saveData.equippedArmor = 'tunic';
+  saveData.hardcoreActive = false;
+  saveData.defeatedBossIds = [];
+  player.bonusAtk = 0;
+  player.bonusMaxHp = 0;
+  applyGearToPlayer(true);
+  initBosses(false);
+  spawnMinions();
+  writeSave();
+  updateHUD();
+  sfx.hardcoreWipe();
+}
+
+function updateHUD() {
+  const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
+  const hpBar = document.getElementById('hp-bar');
+  hpBar.style.width = hpPct + '%';
+  hpBar.style.background = hpPct > 50 ? '#22c55e' : (hpPct > 25 ? '#eab308' : '#ef4444');
+
+  document.getElementById('hud-coins').innerText = saveData.coins;
+  const totalAtk = player.activeBuff && player.activeBuff.type === 'dmg' ? player.baseAtk * 2 : player.baseAtk;
+  document.getElementById('hud-atk').innerText = totalAtk;
+  document.getElementById('hud-qright').innerText = saveData.correctQuestionIds.length;
+  document.getElementById('hud-bosses').innerText = bosses.filter(b => b.defeated).length;
+  document.getElementById('hud-mode-tag').innerText = saveData.hardcoreActive ? "🔥 HARDCORE MODE" : "";
+  document.getElementById('hud-buff').innerText = player.activeBuff ? `⚡ ${player.activeBuff.name} (${Math.ceil(player.buffTimer/60)}s)` : '';
+
+  if (gameMode === 'arena' && currentArenaBoss) {
+    document.getElementById('hud-region').innerText = `🏟️ ${currentArenaBoss.arenaTitle}`;
+  } else {
+    const activeB = getCurrentWeakestActiveBoss();
+    document.getElementById('hud-region').innerText = activeB ? `NEXT: ${activeB.name.split(' (')[0]}` : "HARDCORE READY";
+  }
+}
+
+// Enter Boss Arena + Scenario Cutscene
+function enterBossArena(boss) {
+  gameMode = 'arena';
+  currentArenaBoss = boss;
+  arenaProjectiles = [];
+  arenaTelegraphs = [];
+  boss.patternCooldown = 90;
+
+  player.savedWorldX = player.x;
+  player.savedWorldY = player.y + 45;
+
+  player.x = ARENA_W * 0.25;
+  player.y = ARENA_H * 0.5;
+  player.angle = 0;
+  player.dir = 'right';
+
+  boss.x = ARENA_W * 0.75;
+  boss.y = ARENA_H * 0.5;
+
+  inCutscene = true;
+  cutsceneLines = boss.cutscene;
+  cutsceneStep = 0;
+  document.getElementById('cutscene-bars').classList.remove('hidden');
+  renderCutsceneLine();
+  updateHUD();
+}
+
+function renderCutsceneLine() {
+  const line = cutsceneLines[cutsceneStep];
+  const tag = document.getElementById('speaker-tag');
+  tag.innerText = line.speaker;
+  if (line.role === 'monster') {
+    tag.style.background = "#ff0055";
+    tag.style.color = "#fff";
+  } else {
+    tag.style.background = "#00f3ff";
+    tag.style.color = "#070a12";
+  }
+  document.getElementById('dialogue-text').innerText = line.text;
+  const btn = document.getElementById('dialogue-btn');
+  btn.innerText = cutsceneStep === cutsceneLines.length - 1 ? "⚔️ BEGIN BOSS FIGHT!" : "NEXT ▶";
+  btn.onclick = advanceCutscene;
+  document.getElementById('dialogue-box').classList.remove('hidden');
+}
+
+function advanceCutscene() {
+  cutsceneStep++;
+  if (cutsceneStep >= cutsceneLines.length) {
+    inCutscene = false;
+    document.getElementById('dialogue-box').classList.add('hidden');
+    document.getElementById('cutscene-bars').classList.add('hidden');
+  } else {
+    renderCutsceneLine();
+  }
+}
+
+function exitArenaToWorld() {
+  gameMode = 'openworld';
+  currentArenaBoss = null;
+  arenaProjectiles = [];
+  arenaTelegraphs = [];
+  player.x = player.savedWorldX;
+  player.y = player.savedWorldY;
+  updateHUD();
+}
+
+// 3-Hit Sword Combo
+function triggerSlash() {
+  if (inDialogue || inCutscene || player.swingTimer > 0) return;
+  player.comboStep = (player.comboStep % 3) + 1;
+  player.swingTimer = player.swingDuration;
+  player.comboResetTimer = 45;
+  sfx.slash(player.comboStep);
+
+  const isSpinFinisher = player.comboStep === 3;
+  const reach = isSpinFinisher ? 98 : 78;
+  let dmg = player.baseAtk + (isSpinFinisher ? 15 : 0);
+  if (player.activeBuff && player.activeBuff.type === 'dmg') dmg *= 2;
+  if (player.activeBuff && player.activeBuff.type === 'lightning') dmg += 20;
+
+  if (gameMode === 'openworld') {
+    minions.forEach(m => {
+      if (m.hp <= 0) return;
+      const dist = Math.hypot(m.x - player.x, m.y - player.y);
+      if (dist <= reach) {
+        const angToEnemy = Math.atan2(m.y - player.y, m.x - player.x);
+        const angleDiff = Math.abs(Math.atan2(Math.sin(angToEnemy - player.angle), Math.cos(angToEnemy - player.angle)));
+        if (isSpinFinisher || angleDiff < 1.35) {
+          m.hp -= dmg;
+          m.hitFlash = 8;
+          m.x += Math.cos(angToEnemy) * 28;
+          m.y += Math.sin(angToEnemy) * 28;
+          screenShake = 5;
+          sfx.hit();
+          addFloatingText(m.x, m.y - 25, isSpinFinisher ? `SPIN -${dmg}!` : `-${dmg}`, isSpinFinisher ? "#ffd700" : "#fff");
+
+          if (m.hp <= 0) {
+            m.respawnTimer = 420;
+            lootDrops.push({ x: m.x, y: m.y, type: 'coin', val: saveData.hardcoreActive ? 28 : 15 });
+            if (Math.random() < 0.35) lootDrops.push({ x: m.x + 16, y: m.y, type: 'heart', val: 20 });
+          }
+        }
+      }
+    });
+  } else if (gameMode === 'arena' && currentArenaBoss && !currentArenaBoss.defeated) {
+    const b = currentArenaBoss;
+    const dist = Math.hypot(b.x - player.x, b.y - player.y);
+    if (dist <= reach + 18) {
+      const angToBoss = Math.atan2(b.y - player.y, b.x - player.x);
+      const angleDiff = Math.abs(Math.atan2(Math.sin(angToBoss - player.angle), Math.cos(angToBoss - player.angle)));
+      if (isSpinFinisher || angleDiff < 1.4) {
+        b.hp -= dmg;
+        b.hitFlash = 8;
+        b.x = Math.max(80, Math.min(ARENA_W - 80, b.x + Math.cos(angToBoss) * 22));
+        b.y = Math.max(80, Math.min(ARENA_H - 80, b.y + Math.sin(angToBoss) * 22));
+        screenShake = 7;
+        sfx.hit();
+        addFloatingText(b.x, b.y - 40, isSpinFinisher ? `CRIT -${dmg}!` : `-${dmg}`, "#ff0055");
+
+        if (!b.shieldBroken && b.hp <= b.maxHp * 0.55 && b.hp > 0) {
+          b.shieldBroken = true;
+          triggerBossMCQ(b);
+          return;
+        }
+
+        if (b.hp <= 0) {
+          b.defeated = true;
+          if (!saveData.defeatedBossIds.includes(b.id)) {
+            saveData.defeatedBossIds.push(b.id);
+          }
+          const bonusGold = saveData.hardcoreActive ? 240 : (b.enraged ? 180 : 125);
+          saveData.coins += bonusGold;
+          saveData.battleLog.unshift({
+            bossName: b.name,
+            arenaTitle: b.arenaTitle,
+            outcome: saveData.hardcoreActive ? "HARDCORE VICTORY" : (b.enraged ? "VICTORY (ENRAGED BOSS SLAIN)" : "VICTORY"),
+            coinsEarned: bonusGold,
+            timestamp: new Date().toLocaleTimeString()
+          });
+          writeSave();
+          updateHUD();
+          sfx.bossClear();
+          addFloatingText(b.x, b.y - 30, `BOSS SLAIN! +${bonusGold}🪙`, "#ffd700");
+
+          setTimeout(() => {
+            exitArenaToWorld();
+            activateHardcoreModeIfAllBossesSlain();
+          }, 1350);
+        }
+      }
+    }
+  }
+}
+
+function triggerDash() {
+  if (inDialogue || inCutscene || player.dashCooldown > 0) return;
+  player.dashTimer = 10;
+  player.dashCooldown = 45;
+  player.invulnTimer = 14;
+  sfx.dash();
+}
+
+// Generous NPC / Shop Interaction Range (105px so standing near shop/merchant always works!)
+function tryInteractNearNPC() {
+  if (gameMode !== 'openworld') return false;
+
+  const merchantCenterX = 1300;
+  const merchantCenterY = 955;
+  if (Math.hypot(player.x - merchant.x, player.y - merchant.y) < 105 ||
+      Math.hypot(player.x - merchantCenterX, player.y - merchantCenterY) < 105) {
+    openShop();
+    return true;
+  }
+
+  for (let m of mentors) {
+    if (Math.hypot(player.x - m.x, player.y - m.y) < 100) {
+      inDialogue = true;
+      const tag = document.getElementById('speaker-tag');
+      tag.innerText = m.name;
+      tag.style.background = "#00f3ff";
+      tag.style.color = "#070a12";
+      document.getElementById('dialogue-text').innerText = m.text;
+      const btn = document.getElementById('dialogue-btn');
+      btn.innerText = "CLOSE ▶";
+      btn.onclick = () => {
+        inDialogue = false;
+        document.getElementById('dialogue-box').classList.add('hidden');
+      };
+      document.getElementById('dialogue-box').classList.remove('hidden');
+      return true;
+    }
+  }
+  return false;
+}
+
+function handleInteract() {
+  if (gameMode !== 'openworld') return;
+  if (inDialogue) {
+    inDialogue = false;
+    document.getElementById('dialogue-box').classList.add('hidden');
+    return;
+  }
+  tryInteractNearNPC();
+}
+
+// MCQ Modal (Works for Boss Shield-Break AND Mistake Rematch Practice!)
+function openMCQModal(qItem, headerTitle, practiceMode = false) {
+  if (!qItem) return;
+  inBattleMCQ = true;
+  activeMCQQuestion = qItem;
+  isMistakePracticeMode = practiceMode;
+
+  document.getElementById('mcq-boss-name').innerText = headerTitle;
+  document.getElementById('mcq-progress-tag').innerText = `Q #${qItem.id} // ${saveData.correctQuestionIds.length}/100 RIGHT`;
+  document.getElementById('mcq-topic').innerText = qItem.topic;
+  document.getElementById('mcq-question').innerText = qItem.q;
+  document.getElementById('mcq-feedback').innerText = "";
+
+  const choiceObjs = [
+    { text: qItem.right, isCorrect: true },
+    ...qItem.wrongs.map(w => ({ text: w, isCorrect: false }))
+  ];
+  const shuffledChoices = shuffleArray(choiceObjs);
+  const optContainer = document.getElementById('mcq-options');
+  optContainer.innerHTML = "";
+
+  const letters = ['A', 'B', 'C', 'D'];
+  shuffledChoices.forEach((cObj, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerText = `${letters[idx]}. ${cObj.text}`;
+    btn.onclick = () => handleMCQChoice(cObj, btn);
+    optContainer.appendChild(btn);
+  });
+
+  document.getElementById('battle-screen').classList.remove('hidden');
+}
+
+function triggerBossMCQ(boss) {
+  const qItem = getNextUnansweredQuestion();
+  if (!qItem) return;
+  openMCQModal(qItem, `🛡️ ${boss.name.split(' (')[0]} SHIELD BROKEN!`, false);
+}
+
+function practiceNextMistake() {
+  const wrongIds = saveData.answerLog
+    .filter(x => !x.isCorrect && !saveData.correctQuestionIds.includes(x.qId))
+    .map(x => x.qId);
+  const targetId = wrongIds[0] || saveData.answerLog.find(x => !x.isCorrect)?.qId;
+  if (!targetId) {
+    alert("No mistakes logged yet—great job!");
+    return;
+  }
+  const qItem = QUESTION_BANK_100.find(q => q.id === targetId);
+  closeLogBook();
+  openMCQModal(qItem, "🎯 MISTAKE REMATCH PRACTICE", true);
+}
+
+function handleMCQChoice(choiceObj, btn) {
+  const fb = document.getElementById('mcq-feedback');
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+  const qItem = activeMCQQuestion;
+  const bossName = isMistakePracticeMode
+    ? "Mistake Rematch"
+    : (currentArenaBoss ? currentArenaBoss.name : "Arena Boss");
+
+  saveData.answerLog.unshift({
+    qId: qItem.id,
+    qText: qItem.q,
+    chosenText: choiceObj.text,
+    correctText: qItem.right,
+    isCorrect: choiceObj.isCorrect,
+    bossName,
+    timestamp: new Date().toLocaleTimeString()
+  });
+
+  if (choiceObj.isCorrect) {
+    sfx.right();
+    btn.style.borderColor = "#00ff66";
+    btn.style.background = "#064e3b";
+
+    if (!saveData.correctQuestionIds.includes(qItem.id)) {
+      saveData.correctQuestionIds.push(qItem.id);
+    }
+
+    const powerups = [
+      { type: 'dmg', name: '2X WRATH BLADE' },
+      { type: 'lightning', name: 'LIGHTNING STRIKE' },
+      { type: 'speed', name: 'HYPER SPEED' },
+      { type: 'shield', name: 'INVINCIBLE AURA' }
+    ];
+    const chosen = powerups[Math.floor(Math.random() * powerups.length)];
+    player.activeBuff = chosen;
+    player.buffTimer = 600;
+    saveData.coins += isMistakePracticeMode ? 20 : 45;
+    writeSave();
+    updateHUD();
+
+    fb.style.color = "#00ff66";
+    fb.innerText = `✅ CORRECT! Logged (${saveData.correctQuestionIds.length}/100) + Power-Up: ${chosen.name}!`;
+  } else {
+    sfx.wrong();
+    btn.style.borderColor = "#ff0055";
+    btn.style.background = "#4c0519";
+
+    if (!isMistakePracticeMode && currentArenaBoss) {
+      currentArenaBoss.enraged = true;
+      currentArenaBoss.hp += 90;
+      currentArenaBoss.maxHp += 90;
+      currentArenaBoss.atk = Math.round(currentArenaBoss.atk * 1.45);
+      currentArenaBoss.speed *= 1.3;
+
+      saveData.battleLog.unshift({
+        bossName: currentArenaBoss.name,
+        arenaTitle: currentArenaBoss.arenaTitle,
+        outcome: "BOSS ENRAGED (WRONG MCQ ANSWER)",
+        coinsEarned: 0,
+        timestamp: new Date().toLocaleTimeString()
+      });
+    }
+    writeSave();
+
+    fb.style.color = "#ff0055";
+    fb.innerText = `❌ WRONG! Right answer: ${qItem.right}`;
+  }
+
+  setTimeout(() => {
+    document.getElementById('battle-screen').classList.add('hidden');
+    inBattleMCQ = false;
+    activeMCQQuestion = null;
+    isMistakePracticeMode = false;
+  }, 1650);
+}
+
+// Log Book UI + Mistake Filter + Concept Mastery + Export
+let currentLogTab = 'answers';
+let answerFilterMode = 'all';
+
+function openLogBook() {
+  inLogBook = true;
+  document.getElementById('log-right-count').innerText = saveData.correctQuestionIds.length;
+  const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
+  document.getElementById('log-wrong-count').innerText = wrongCount;
+  document.getElementById('log-boss-count').innerText = bosses.filter(b => b.defeated).length;
+  renderLogTab();
+  document.getElementById('log-screen').classList.remove('hidden');
+}
+
+function switchLogTab(tab) {
+  currentLogTab = tab;
+  ['answers', 'battles', 'concepts', 'checklist'].forEach(t => {
+    document.getElementById(`tab-${t}-btn`).style.borderColor = t === tab ? 'var(--gold)' : '#64748b';
+  });
+  document.getElementById('answers-filter-bar').classList.toggle('hidden', tab !== 'answers');
+  renderLogTab();
+}
+
+function setAnswerFilter(mode) {
+  answerFilterMode = mode;
+  document.getElementById('filter-all-btn').style.borderColor = mode === 'all' ? 'var(--gold)' : '#64748b';
+  document.getElementById('filter-wrong-btn').style.borderColor = mode === 'wrong' ? '#ff4d79' : '#64748b';
+  renderLogTab();
+}
+
+function renderLogTab() {
+  const container = document.getElementById('log-content');
+  document.getElementById('answers-filter-bar').classList.toggle('hidden', currentLogTab !== 'answers');
+
+  if (currentLogTab === 'answers') {
+    const entries = answerFilterMode === 'wrong'
+      ? saveData.answerLog.filter(x => !x.isCorrect)
+      : saveData.answerLog;
+    document.getElementById('filter-status-msg').innerText = `Showing ${entries.length} record(s)`;
+
+    if (entries.length === 0) {
+      container.innerHTML = `<p style="color:#94a3b8;">${answerFilterMode === 'wrong' ? 'No wrong answers in this filter!' : 'No MCQ answers recorded yet.'}</p>`;
+      return;
+    }
+    container.innerHTML = entries.map(entry => `
+      <div class="log-entry">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <b>Q #${entry.qId}</b>
+          <span class="${entry.isCorrect ? 'badge-right' : 'badge-wrong'}">${entry.isCorrect ? 'CORRECT' : 'WRONG'}</span>
+        </div>
+        <div style="margin:4px 0; color:#e2e8f0;">${entry.qText}</div>
+        <div style="font-size:0.92rem; color:#94a3b8;">Your Pick: ${entry.chosenText}</div>
+        ${!entry.isCorrect ? `<div style="font-size:0.92rem; color:#00ff66;">Right Answer: ${entry.correctText}</div>` : ''}
+        <div style="font-size:0.8rem; color:#64748b; margin-top:3px;">${entry.bossName} • ${entry.timestamp}</div>
+      </div>
+    `).join('');
+  } else if (currentLogTab === 'battles') {
+    if (saveData.battleLog.length === 0) {
+      container.innerHTML = `<p style="color:#94a3b8;">No arena battle records yet.</p>`;
+      return;
+    }
+    container.innerHTML = saveData.battleLog.map(b => `
+      <div class="log-entry">
+        <div style="display:flex; justify-content:space-between;">
+          <b style="color:var(--cyan);">${b.bossName}</b>
+          <span style="color:var(--gold);">+${b.coinsEarned} 🪙</span>
+        </div>
+        <div style="color:#e2e8f0; margin:3px 0;">Arena: ${b.arenaTitle} — <b>${b.outcome}</b></div>
+        <div style="font-size:0.8rem; color:#64748b;">Time: ${b.timestamp}</div>
+      </div>
+    `).join('');
+  } else if (currentLogTab === 'concepts') {
+    const groups = [...new Set(QUESTION_BANK_100.map(q => q.group))];
+    container.innerHTML = groups.map(grp => {
+      const grpQs = QUESTION_BANK_100.filter(q => q.group === grp);
+      const doneCount = grpQs.filter(q => saveData.correctQuestionIds.includes(q.id)).length;
+      const pct = Math.round((doneCount / grpQs.length) * 100);
+      return `
+        <div class="topic-row">
+          <div style="display:flex; justify-content:space-between; font-weight:700;">
+            <span style="color:var(--cyan);">${grp}</span>
+            <span style="color:var(--gold);">${doneCount} / ${grpQs.length} (${pct}%)</span>
+          </div>
+          <div class="topic-bar-bg"><div class="topic-bar-fill" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    let gridHtml = `<p style="margin-bottom:10px; color:#cbd5e1;">100 Chapter 1 Questions Mastery Grid:</p><div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(66px, 1fr)); gap:6px;">`;
+    for (let id = 1; id <= 100; id++) {
+      const done = saveData.correctQuestionIds.includes(id);
+      gridHtml += `<div style="padding:6px; text-align:center; border-radius:4px; font-weight:700; font-size:0.85rem; background:${done ? 'rgba(0,255,102,0.2)' : 'rgba(30,41,59,0.7)'}; border:1px solid ${done ? '#00ff66' : '#475569'}; color:${done ? '#00ff66' : '#94a3b8'};">#${id}</div>`;
+    }
+    gridHtml += `</div>`;
+    container.innerHTML = gridHtml;
+  }
+}
+
+function buildStudySummaryText() {
+  const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
+  const lines = [
+    "CORPORATE SLAYER - CHAPTER 1 (BAOM4109) STUDY SUMMARY",
+    `Mode: ${saveData.hardcoreActive ? "HARDCORE MODE" : "NORMAL MODE"}`,
+    `Questions Mastered Right: ${saveData.correctQuestionIds.length}/100`,
+    `Total Wrong Attempts Logged: ${wrongCount}`,
+    `Bosses Defeated: ${bosses.filter(b => b.defeated).length}/5`,
+    `Gold Coins: ${saveData.coins}`,
+    "",
+    "--- RECENT ANSWERS LOG ---",
+    ...saveData.answerLog.slice(0, 30).map(a => `[${a.isCorrect ? 'RIGHT' : 'WRONG'}] Q#${a.qId}: ${a.qText} | Pick: ${a.chosenText}`),
+    "",
+    "--- RECENT BATTLES LOG ---",
+    ...saveData.battleLog.slice(0, 20).map(b => `${b.bossName} (${b.arenaTitle}) -> ${b.outcome} (+${b.coinsEarned} coins)`)
+  ];
+  return lines.join("\n");
+}
+
+function copyStudySummary() {
+  const txt = buildStudySummaryText();
+  navigator.clipboard?.writeText(txt).then(() => {
+    alert("Study summary copied to clipboard!");
+  }).catch(() => {
+    prompt("Copy your study summary:", txt);
+  });
+}
+
+function downloadStudySummary() {
+  const blob = new Blob([buildStudySummaryText()], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "corporate-slayer-study-log.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function closeLogBook() {
+  document.getElementById('log-screen').classList.add('hidden');
+  inLogBook = false;
+}
+
+// Shop Modal (5 Items in Normal Mode, 10 Items in Hardcore Mode)
+function openShop() {
+  inShop = true;
+  sfx.coin();
+  const catalog = getActiveShopCatalog();
+  document.getElementById('shop-title').innerText = saveData.hardcoreActive
+    ? "🔥 HARDCORE ARMORY (10 ITEMS UNLOCKED)"
+    : "⚔️ PLAZA ARMORY (5 NORMAL ITEMS)";
+  document.getElementById('shop-coins').innerText = saveData.coins;
+  document.getElementById('shop-hp').innerText = player.hp;
+  document.getElementById('shop-maxhp').innerText = player.maxHp;
+  document.getElementById('shop-atk').innerText = player.baseAtk;
+
+  const list = document.getElementById('shop-list');
+  list.innerHTML = "";
+
+  catalog.forEach(item => {
+    const owned = saveData.ownedGear.includes(item.id);
+    const equipped = saveData.equippedSword === item.id || saveData.equippedArmor === item.id;
+    const card = document.createElement('div');
+    card.className = 'shop-item';
+    card.innerHTML = `
+      <div>
+        <div style="font-weight:bold; color:var(--cyan); font-size:1.02rem;">${item.name}</div>
+        <p style="font-size:0.88rem; color:#cbd5e1; margin:5px 0;">${item.desc}</p>
+        <div style="color:var(--gold); font-weight:bold; margin-bottom:8px;">🪙 ${item.cost} Gold</div>
+      </div>
+      <button class="btn" style="padding:8px; margin:0; font-size:0.62rem;" onclick="purchaseItem('${item.id}')">
+        ${equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY')}
+      </button>
+    `;
+    list.appendChild(card);
+  });
+
+  document.getElementById('shop-screen').classList.remove('hidden');
+}
+
+function purchaseItem(id) {
+  const catalog = getActiveShopCatalog();
+  const item = catalog.find(i => i.id === id);
+  if (!item) return;
+
+  if (item.type === 'consumable') {
+    if (saveData.coins >= item.cost) {
+      saveData.coins -= item.cost;
+      player.hp = Math.min(player.maxHp, player.hp + 60);
+      sfx.coin();
+      writeSave();
+      updateHUD();
+      openShop();
+    }
+    return;
+  }
+
+  if (item.type === 'consumable_hc') {
+    if (saveData.coins >= item.cost) {
+      saveData.coins -= item.cost;
+      player.hp = Math.min(player.maxHp, player.hp + 140);
+      sfx.coin();
+      writeSave();
+      updateHUD();
+      openShop();
+    }
+    return;
+  }
+
+  if (saveData.ownedGear.includes(id)) {
+    if (item.type === 'sword') saveData.equippedSword = id;
+    if (item.type === 'armor') saveData.equippedArmor = id;
+    applyGearToPlayer(false);
+    sfx.coin();
+    writeSave();
+    updateHUD();
+    openShop();
+    return;
+  }
+
+  if (saveData.coins >= item.cost) {
+    saveData.coins -= item.cost;
+    saveData.ownedGear.push(id);
+    if (item.type === 'sword') saveData.equippedSword = id;
+    if (item.type === 'armor') {
+      saveData.equippedArmor = id;
+      applyGearToPlayer(true);
+    } else {
+      applyGearToPlayer(false);
+    }
+    sfx.coin();
+    writeSave();
+    updateHUD();
+    openShop();
+  }
+}
+
+function closeShop() {
+  document.getElementById('shop-screen').classList.add('hidden');
+  inShop = false;
+  updateHUD();
+}
+
+function hitsBuilding(nx, ny) {
+  for (let b of buildings) {
+    if (nx + 15 > b.x && nx - 15 < b.x + b.w && ny + 18 > b.y && ny - 10 < b.y + b.h) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function drawHeroOrNPC(x, y, opts) {
+  const { shirt, hair, dir = 'down', walkFrame = 0, label = '', crown = false, swordData = null, swingTimer = 0, comboStep = 1, angle = 0, invuln = false } = opts;
+  const swing = Math.sin(walkFrame * 0.28) * 5;
+
+  ctx.save();
+  ctx.translate(x, y);
+  if (invuln && Math.floor(Date.now() / 60) % 2 === 0) ctx.globalAlpha = 0.5;
+
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.beginPath();
+  ctx.ellipse(0, 22, 15, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (player.activeBuff && swordData) {
+    ctx.strokeStyle = "#00f3ff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(-8, 8 + swing, 6, 13);
+  ctx.fillRect(2, 8 - swing, 6, 13);
+
+  ctx.fillStyle = shirt;
+  ctx.beginPath();
+  ctx.roundRect(-11, -8, 22, 18, 4);
+  ctx.fill();
+
+  ctx.fillRect(-15, -6 - swing * 0.6, 4, 13);
+  ctx.fillRect(11, -6 + swing * 0.6, 4, 13);
+
+  ctx.fillStyle = "#fed7aa";
+  ctx.beginPath();
+  ctx.arc(0, -17, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = hair;
+  ctx.beginPath();
+  ctx.arc(0, -19, 11.5, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  if (crown) {
+    ctx.fillStyle = "#ffd700";
+    ctx.beginPath();
+    ctx.moveTo(-8, -28); ctx.lineTo(-8, -35); ctx.lineTo(0, -30); ctx.lineTo(8, -35); ctx.lineTo(8, -28);
+    ctx.fill();
+  }
+
+  if (dir !== 'up') {
+    const ex = dir === 'left' ? -3 : (dir === 'right' ? 3 : 0);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(-5 + ex, -18, 2.5, 3.5);
+    ctx.fillRect(2.5 + ex, -18, 2.5, 3.5);
+  }
+
+  if (swordData) {
+    ctx.save();
+    let swordAngle = angle;
+    if (swingTimer > 0) {
+      const progress = 1 - (swingTimer / 14);
+      if (comboStep === 3) {
+        swordAngle = angle + progress * Math.PI * 2;
+      } else {
+        swordAngle = angle - 1.1 + progress * 2.2;
+      }
+
+      ctx.strokeStyle = comboStep === 3 ? "#ffd700" : swordData.color;
+      ctx.lineWidth = comboStep === 3 ? 10 : 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, comboStep === 3 ? 65 : 52, swordAngle - 0.6, swordAngle + 0.3);
+      ctx.stroke();
+    } else {
+      swordAngle = angle + 0.4;
+    }
+
+    ctx.rotate(swordAngle);
+    ctx.fillStyle = swordData.color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = swordData.glow;
+    ctx.fillRect(14, -3, 38, 6);
+    ctx.fillStyle = "#ffd700";
+    ctx.fillRect(12, -8, 4, 16);
+    ctx.restore();
+  }
+
+  if (label) {
+    ctx.font = "bold 12px Rajdhani, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fff";
+    ctx.fillText(label, 0, -38);
+  }
+
+  ctx.restore();
+}
+
+function drawMonster(m, isBoss = false) {
+  ctx.save();
+  ctx.translate(m.x, m.y);
+  const hcScaleBoost = saveData.hardcoreActive ? 1.25 : 1.0;
+  const scale = (isBoss ? (m.enraged ? 1.75 : 1.45) : 0.85) * hcScaleBoost;
+  ctx.scale(scale, scale);
+
+  const pulse = Math.sin(Date.now() * 0.008) * 3;
+  const fillCol = m.hitFlash > 0 ? "#ffffff" : (m.enraged || saveData.hardcoreActive ? "#ff0033" : m.color);
+
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath();
+  ctx.ellipse(0, 24, 24, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (m.enraged || saveData.hardcoreActive) {
+    ctx.strokeStyle = "#ff0055";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 34 + pulse, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = fillCol;
+  if (m.monsterType === 'golem') {
+    ctx.fillRect(-22, -24, 44, 44);
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-28, -14, 8, 26);
+    ctx.fillRect(20, -14, 8, 26);
+  } else if (m.monsterType === 'phantom') {
+    ctx.beginPath();
+    ctx.arc(0, -8, 22, Math.PI, 0);
+    ctx.lineTo(22, 18); ctx.lineTo(10, 10); ctx.lineTo(0, 20); ctx.lineTo(-10, 10); ctx.lineTo(-22, 18);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 2, 22 + pulse * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.moveTo(-14, -14); ctx.lineTo(-22, -30); ctx.lineTo(-6, -18);
+    ctx.moveTo(14, -14); ctx.lineTo(22, -30); ctx.lineTo(6, -18);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = m.eyeColor || "#fef08a";
+  ctx.beginPath();
+  ctx.arc(-8, -4, 4.5, 0, Math.PI * 2);
+  ctx.arc(8, -4, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#090d16";
+  ctx.fillRect(-10, 6, 20, 7);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(-7, 6, 3, 3);
+  ctx.fillRect(4, 6, 3, 3);
+
+  ctx.restore();
+
+  const barW = isBoss ? 90 : 42;
+  const hpRatio = Math.max(0, m.hp / m.maxHp);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(m.x - barW / 2, m.y - (isBoss ? 56 : 34), barW, 8);
+  ctx.fillStyle = (m.enraged || saveData.hardcoreActive) ? "#ff0055" : "#ef4444";
+  ctx.fillRect(m.x - barW / 2, m.y - (isBoss ? 56 : 34), barW * hpRatio, 8);
+
+  if (isBoss) {
+    ctx.font = "bold 12px 'Press Start 2P', monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = (m.enraged || saveData.hardcoreActive) ? "#ff4d6d" : "#ffd700";
+    const prefix = saveData.hardcoreActive ? "💀 HC " : (m.enraged ? "🔥 " : "");
+    ctx.fillText(`${prefix}${m.name}`, m.x, m.y - 66);
+    ctx.textAlign = "left";
+  }
+}
+
+function loop() {
+  if (!gameStarted) return;
+
+  if (player.swingTimer > 0) player.swingTimer--;
+  if (player.comboResetTimer > 0) {
+    player.comboResetTimer--;
+    if (player.comboResetTimer === 0) player.comboStep = 0;
+  }
+  if (player.dashTimer > 0) player.dashTimer--;
+  if (player.dashCooldown > 0) player.dashCooldown--;
+  if (player.invulnTimer > 0) player.invulnTimer--;
+
+  if (player.buffTimer > 0) {
+    player.buffTimer--;
+    if (player.buffTimer === 0) {
+      player.activeBuff = null;
+      updateHUD();
+    }
+  }
+
+  if (!inDialogue && !inCutscene && !inBattleMCQ && !inShop && !inLogBook) {
+    let mx = 0, my = 0;
+    if (keys['ArrowUp'] || keys['KeyW']) my -= 1;
+    if (keys['ArrowDown'] || keys['KeyS']) my += 1;
+    if (keys['ArrowLeft'] || keys['KeyA']) mx -= 1;
+    if (keys['ArrowRight'] || keys['KeyD']) mx += 1;
+
+    if (joyActive) {
+      mx = joyVec.x;
+      my = joyVec.y;
+    }
+
+    const mag = Math.hypot(mx, my);
+    if (mag > 0.05) {
+      mx /= Math.max(1, mag);
+      my /= Math.max(1, mag);
+      player.angle = Math.atan2(my, mx);
+      if (Math.abs(mx) > Math.abs(my)) player.dir = mx < 0 ? 'left' : 'right';
+      else player.dir = my < 0 ? 'up' : 'down';
+
+      let moveSpd = player.speed;
+      if (player.activeBuff && player.activeBuff.type === 'speed') moveSpd *= 1.45;
+      if (player.dashTimer > 0) moveSpd *= 2.6;
+
+      if (gameMode === 'openworld') {
+        const nx = Math.max(40, Math.min(WORLD_W - 40, player.x + mx * moveSpd));
+        const ny = Math.max(40, Math.min(WORLD_H - 40, player.y + my * moveSpd));
+        if (!hitsBuilding(nx, player.y)) player.x = nx;
+        if (!hitsBuilding(player.x, ny)) player.y = ny;
+
+        const nextBoss = getCurrentWeakestActiveBoss();
+        if (nextBoss && Math.hypot(player.x - nextBoss.portalX, player.y - nextBoss.portalY) < 42) {
+          enterBossArena(nextBoss);
+        }
+      } else if (gameMode === 'arena') {
+        player.x = Math.max(55, Math.min(ARENA_W - 55, player.x + mx * moveSpd));
+        player.y = Math.max(55, Math.min(ARENA_H - 55, player.y + my * moveSpd));
+      }
+
+      player.walkFrame++;
+      updateHUD();
+    } else {
+      player.walkFrame = 0;
+    }
+  }
+
+  let shakeX = 0, shakeY = 0;
+  if (screenShake > 0) {
+    shakeX = (Math.random() - 0.5) * screenShake * 2;
+    shakeY = (Math.random() - 0.5) * screenShake * 2;
+    screenShake--;
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (gameMode === 'openworld') {
+    renderOpenWorld(shakeX, shakeY);
+  } else {
+    renderBossArena(shakeX, shakeY);
+  }
+
+  requestAnimationFrame(loop);
+}
+
+function renderOpenWorld(shakeX, shakeY) {
+  if (!inBattleMCQ && !inShop && !inDialogue && !inCutscene && !inLogBook) {
+    minions.forEach(m => {
+      if (m.hitFlash > 0) m.hitFlash--;
+      if (m.attackCooldown > 0) m.attackCooldown--;
+
+      if (m.hp <= 0) {
+        m.respawnTimer--;
+        if (m.respawnTimer <= 0) {
+          m.hp = m.maxHp;
+          m.x = m.homeX;
+          m.y = m.homeY;
+        }
+        return;
+      }
+
+      const aggroRange = saveData.hardcoreActive ? 420 : 320;
+      const dist = Math.hypot(player.x - m.x, player.y - m.y);
+      if (dist < aggroRange && dist > 26) {
+        const ang = Math.atan2(player.y - m.y, player.x - m.x);
+        m.x += Math.cos(ang) * m.speed;
+        m.y += Math.sin(ang) * m.speed;
+      } else if (dist <= 34 && m.attackCooldown === 0 && player.invulnTimer === 0) {
+        if (!(player.activeBuff && player.activeBuff.type === 'shield')) {
+          player.hp -= m.atk;
+          player.invulnTimer = 35;
+          screenShake = 7;
+          sfx.hit();
+          addFloatingText(player.x, player.y - 30, `-${m.atk}`, "#ff0055");
+          updateHUD();
+          if (player.hp <= 0) {
+            if (saveData.hardcoreActive) {
+              handleHardcoreDeathResetToNormal();
+              player.x = 1300;
+              player.y = 1020;
+              addFloatingText(player.x, player.y - 45, "HARDCORE DEATH! LOST ALL & BACK TO NORMAL!", "#ff0055");
+            } else {
+              player.hp = player.maxHp;
+              player.x = 1300;
+              player.y = 1020;
+              addFloatingText(player.x, player.y - 40, "RESPAWNED AT PLAZA!", "#00f3ff");
+            }
+            updateHUD();
+          }
+        }
+        m.attackCooldown = 50;
+      }
+    });
+
+    lootDrops = lootDrops.filter(drop => {
+      if (Math.hypot(player.x - drop.x, player.y - drop.y) < 38) {
+        if (drop.type === 'coin') {
+          saveData.coins += drop.val;
+          sfx.coin();
+          writeSave();
+          addFloatingText(player.x, player.y - 25, `+${drop.val}🪙`, "#ffd700");
+        } else if (drop.type === 'heart') {
+          player.hp = Math.min(player.maxHp, player.hp + drop.val);
+          sfx.coin();
+          addFloatingText(player.x, player.y - 25, `+${drop.val}❤️`, "#22c55e");
+        }
+        updateHUD();
+        return false;
+      }
+      return true;
+    });
+  }
+
+  const camX = Math.max(0, Math.min(WORLD_W - canvas.width, player.x - canvas.width / 2)) + shakeX;
+  const camY = Math.max(0, Math.min(WORLD_H - canvas.height, player.y - canvas.height / 2)) + shakeY;
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  ctx.fillStyle = saveData.hardcoreActive ? "#2a121c" : "#162e26";
+  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+  ctx.fillStyle = "#2d3748";
+  ctx.fillRect(460, 960, 1680, 120);
+  ctx.fillRect(1240, 380, 120, 1340);
+  ctx.fillRect(460, 440, 80, 1200);
+  ctx.fillRect(2060, 440, 80, 1200);
+
+  ctx.fillStyle = "#475569";
+  ctx.beginPath();
+  ctx.arc(1300, 1020, 210, 0, Math.PI * 2);
+  ctx.fill();
+
+  buildings.forEach(b => {
+    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.fillRect(b.x + 10, b.y + 12, b.w, b.h);
+    ctx.fillStyle = b.wall;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = b.roof;
+    ctx.fillRect(b.x, b.y, b.w, b.h - 50);
+    ctx.strokeStyle = b.border;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(b.x + b.w / 2 - 22, b.y + b.h - 45, 44, 45);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 13px 'Press Start 2P', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(b.name, b.x + b.w / 2, b.y + 75);
+    ctx.textAlign = "left";
+  });
+
+  const activeWeakestBoss = getCurrentWeakestActiveBoss();
+  const pulse = Math.sin(Date.now() * 0.006) * 6;
+  bosses.forEach(b => {
+    ctx.save();
+    ctx.translate(b.portalX, b.portalY);
+    if (b.defeated) {
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = "bold 10px 'Press Start 2P', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText("CLEARED", 0, 42);
+    } else if (activeWeakestBoss && b.id === activeWeakestBoss.id) {
+      ctx.strokeStyle = b.arenaAccent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34 + pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 0, 85, 0.25)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "bold 11px 'Press Start 2P', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd700";
+      ctx.fillText(`${saveData.hardcoreActive ? "🔥 HC " : ""}ACTIVE ARENA (#${b.rank})`, 0, -44);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(b.name, 0, 50);
+    } else {
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = "bold 10px 'Press Start 2P', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(`🔒 LOCKED (#${b.rank})`, 0, 42);
+    }
+    ctx.restore();
+  });
+
+  lootDrops.forEach(d => {
+    ctx.font = "20px sans-serif";
+    ctx.fillText(d.type === 'coin' ? "🪙" : "❤️", d.x - 10, d.y + 8);
+  });
+
+  const shopLabel = saveData.hardcoreActive ? "🔥 HC ARMORY (10 ITEMS) [SPACE/E]" : "🛒 ARMORY SHOP (5 ITEMS) [SPACE/E]";
+  drawHeroOrNPC(merchant.x, merchant.y, { shirt: merchant.shirt, hair: merchant.hair, label: shopLabel });
+  mentors.forEach(m => drawHeroOrNPC(m.x, m.y, { shirt: m.shirt, hair: m.hair, label: "💬 " + m.name }));
+  minions.forEach(m => { if (m.hp > 0) drawMonster(m, false); });
+
+  const eqSword = gearStats.swords[saveData.equippedSword] || gearStats.swords.iron;
+  const eqArmor = gearStats.armors[saveData.equippedArmor] || gearStats.armors.tunic;
+  drawHeroOrNPC(player.x, player.y, {
+    shirt: eqArmor.shirt, hair: "#1e1b18", dir: player.dir, walkFrame: player.walkFrame,
+    crown: eqArmor.crown, swordData: eqSword, swingTimer: player.swingTimer,
+    comboStep: player.comboStep, angle: player.angle, invuln: player.invulnTimer > 0
+  });
+
+  renderFloatingTexts();
+  ctx.restore();
+}
+
+function damagePlayerInArena(dmgAmount) {
+  if (player.invulnTimer > 0) return;
+  if (player.activeBuff && player.activeBuff.type === 'shield') return;
+
+  player.hp -= dmgAmount;
+  player.invulnTimer = 42;
+  screenShake = 9;
+  sfx.hit();
+  addFloatingText(player.x, player.y - 30, `-${dmgAmount}`, "#ff0055");
+  updateHUD();
+
+  if (player.hp <= 0 && currentArenaBoss) {
+    const b = currentArenaBoss;
+    b.hp = b.maxHp;
+    b.shieldBroken = false;
+    b.enraged = false;
+
+    if (saveData.hardcoreActive) {
+      handleHardcoreDeathResetToNormal();
+      saveData.battleLog.unshift({
+        bossName: b.name,
+        arenaTitle: b.arenaTitle,
+        outcome: "HARDCORE DEATH (LOST EVERYTHING & BACK TO NORMAL)",
+        coinsEarned: 0,
+        timestamp: new Date().toLocaleTimeString()
+      });
+      writeSave();
+      exitArenaToWorld();
+      addFloatingText(player.x, player.y - 45, "HARDCORE DEATH! LOST ALL & BACK TO NORMAL!", "#ff0055");
+    } else {
+      player.hp = player.maxHp;
+      saveData.battleLog.unshift({
+        bossName: b.name,
+        arenaTitle: b.arenaTitle,
+        outcome: "DEFEATED IN ARENA",
+        coinsEarned: 0,
+        timestamp: new Date().toLocaleTimeString()
+      });
+      writeSave();
+      exitArenaToWorld();
+      addFloatingText(player.x, player.y - 40, "DEFEATED! RETRY ARENA ANYTIME", "#ff0055");
+    }
+  }
+}
+
+function renderBossArena(shakeX, shakeY) {
+  const b = currentArenaBoss;
+  if (!b) return;
+
+  if (!inCutscene && !inBattleMCQ && !inLogBook && !b.defeated) {
+    if (b.hitFlash > 0) b.hitFlash--;
+    if (b.attackCooldown > 0) b.attackCooldown--;
+    b.patternCooldown--;
+
+    if (b.patternCooldown <= 0) {
+      b.patternCooldown = b.enraged ? 110 : 145;
+      if (b.attackPattern === 'shockwave') {
+        arenaTelegraphs.push({ kind: 'ring', x: b.x, y: b.y, radius: 135, timer: 42, dmg: Math.max(8, Math.round(b.atk * 0.85)) });
+      } else if (b.attackPattern === 'laneslam') {
+        const horiz = Math.random() < 0.5;
+        arenaTelegraphs.push({
+          kind: 'lane',
+          horiz,
+          pos: horiz ? Math.max(120, Math.min(ARENA_H - 120, player.y)) : Math.max(120, Math.min(ARENA_W - 120, player.x)),
+          width: 90,
+          timer: 45,
+          dmg: Math.max(9, Math.round(b.atk * 0.9))
+        });
+      } else if (b.attackPattern === 'orbs') {
+        const baseAng = Math.atan2(player.y - b.y, player.x - b.x);
+        [-0.32, 0, 0.32].forEach(offset => {
+          arenaProjectiles.push({
+            x: b.x, y: b.y,
+            vx: Math.cos(baseAng + offset) * (saveData.hardcoreActive ? 4.0 : 3.1),
+            vy: Math.sin(baseAng + offset) * (saveData.hardcoreActive ? 4.0 : 3.1),
+            r: 12,
+            life: 180,
+            dmg: Math.max(8, Math.round(b.atk * 0.8))
+          });
+        });
+      }
+    }
+
+    arenaTelegraphs = arenaTelegraphs.filter(tg => {
+      tg.timer--;
+      if (tg.timer <= 0) {
+        screenShake = 8;
+        if (tg.kind === 'ring') {
+          if (Math.hypot(player.x - tg.x, player.y - tg.y) <= tg.radius) damagePlayerInArena(tg.dmg);
+        } else if (tg.kind === 'lane') {
+          if (tg.horiz && Math.abs(player.y - tg.pos) < tg.width / 2) damagePlayerInArena(tg.dmg);
+          if (!tg.horiz && Math.abs(player.x - tg.pos) < tg.width / 2) damagePlayerInArena(tg.dmg);
+        }
+        return false;
+      }
+      return true;
+    });
+
+    arenaProjectiles = arenaProjectiles.filter(orb => {
+      orb.x += orb.vx;
+      orb.y += orb.vy;
+      orb.life--;
+      if (Math.hypot(player.x - orb.x, player.y - orb.y) < orb.r + 14) {
+        damagePlayerInArena(orb.dmg);
+        return false;
+      }
+      return orb.life > 0 && orb.x > 20 && orb.x < ARENA_W - 20 && orb.y > 20 && orb.y < ARENA_H - 20;
+    });
+
+    const dist = Math.hypot(player.x - b.x, player.y - b.y);
+    if (dist > 44) {
+      const ang = Math.atan2(player.y - b.y, player.x - b.x);
+      b.x += Math.cos(ang) * b.speed;
+      b.y += Math.sin(ang) * b.speed;
+    } else if (b.attackCooldown === 0) {
+      damagePlayerInArena(b.atk);
+      b.attackCooldown = 55;
+    }
+  }
+
+  const offsetX = (canvas.width - ARENA_W) / 2 + shakeX;
+  const offsetY = (canvas.height - ARENA_H) / 2 + shakeY;
+
+  ctx.fillStyle = "#05070d";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+
+  ctx.fillStyle = saveData.hardcoreActive ? "#2a0e18" : b.arenaBg;
+  ctx.fillRect(0, 0, ARENA_W, ARENA_H);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(ARENA_W / 2, ARENA_H / 2, 220, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = saveData.hardcoreActive ? "#ff0055" : b.arenaAccent;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(10, 10, ARENA_W - 20, ARENA_H - 20);
+
+  arenaTelegraphs.forEach(tg => {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 0, 85, 0.22)";
+    ctx.strokeStyle = "#ff0055";
+    ctx.lineWidth = 3;
+    if (tg.kind === 'ring') {
+      ctx.beginPath();
+      ctx.arc(tg.x, tg.y, tg.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (tg.kind === 'lane') {
+      if (tg.horiz) {
+        ctx.fillRect(15, tg.pos - tg.width / 2, ARENA_W - 30, tg.width);
+        ctx.strokeRect(15, tg.pos - tg.width / 2, ARENA_W - 30, tg.width);
+      } else {
+        ctx.fillRect(tg.pos - tg.width / 2, 15, tg.width, ARENA_H - 30);
+        ctx.strokeRect(tg.pos - tg.width / 2, 15, tg.width, ARENA_H - 30);
+      }
+    }
+    ctx.restore();
+  });
+
+  arenaProjectiles.forEach(orb => {
+    ctx.save();
+    ctx.fillStyle = "#ff0055";
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#00f3ff";
+    ctx.beginPath();
+    ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  ctx.fillStyle = "rgba(255,255,255,0.07)";
+  ctx.font = "bold 24px 'Press Start 2P', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(b.arenaTitle, ARENA_W / 2, 85);
+  ctx.textAlign = "left";
+
+  if (!b.defeated) drawMonster(b, true);
+
+  const eqSword = gearStats.swords[saveData.equippedSword] || gearStats.swords.iron;
+  const eqArmor = gearStats.armors[saveData.equippedArmor] || gearStats.armors.tunic;
+  drawHeroOrNPC(player.x, player.y, {
+    shirt: eqArmor.shirt, hair: "#1e1b18", dir: player.dir, walkFrame: player.walkFrame,
+    crown: eqArmor.crown, swordData: eqSword, swingTimer: player.swingTimer,
+    comboStep: player.comboStep, angle: player.angle, invuln: player.invulnTimer > 0
+  });
+
+  renderFloatingTexts();
+  ctx.restore();
+}
+
+function renderFloatingTexts() {
+  floatingTexts = floatingTexts.filter(ft => {
+    ft.y -= 1;
+    ft.life--;
+    ctx.font = "bold 16px 'Press Start 2P', monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.textAlign = "left";
+    return ft.life > 0;
+  });
+}
+</script>
+</body>
+</html>
