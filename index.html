@@ -47,36 +47,36 @@
   /* Top HUD */
   #hud {
     position: fixed;
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    top: 8px;
+    left: 8px;
+    right: 8px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     z-index: 10;
     pointer-events: none;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .hud-group {
     background: var(--panel-bg);
     border: 2px solid #3b527a;
-    padding: 8px 12px;
+    padding: 6px 10px;
     border-radius: 8px;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     pointer-events: auto;
     box-shadow: 0 4px 15px rgba(0,0,0,0.7);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 700;
   }
 
   .bar-wrap {
-    width: 100px;
-    height: 11px;
+    width: 84px;
+    height: 10px;
     background: #1e293b;
     border: 1px solid #64748b;
     border-radius: 6px;
@@ -92,45 +92,46 @@
   .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(6, 9, 17, 0.95);
+    background: rgba(6, 9, 17, 0.96);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 18px;
+    padding: 16px;
     text-align: center;
     z-index: 30;
+    overflow-y: auto;
   }
 
   .hidden { display: none !important; }
 
   h1 {
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(0.95rem, 2.4vw, 1.75rem);
+    font-size: clamp(0.9rem, 2.2vw, 1.65rem);
     color: var(--gold);
     text-shadow: 3px 3px 0px #990026;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     line-height: 1.4;
   }
 
   .subtitle {
     color: #9bb0d9;
-    font-size: 1.05rem;
-    margin-bottom: 14px;
+    font-size: 1rem;
+    margin-bottom: 12px;
   }
 
   .menu-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 16px;
     align-items: center;
     justify-content: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .qr-card {
     background: #fff;
-    padding: 10px;
+    padding: 9px;
     border-radius: 8px;
     border: 3px solid var(--gold);
     display: flex;
@@ -141,27 +142,72 @@
   .qr-card span {
     color: #070a12;
     font-weight: 700;
-    font-size: 0.78rem;
-    margin-top: 6px;
+    font-size: 0.74rem;
+    margin-top: 5px;
+  }
+
+  .profile-box {
+    background: #0d1424;
+    border: 2px solid var(--cyan);
+    border-radius: 10px;
+    padding: 14px 16px;
+    width: 100%;
+    max-width: 520px;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.84rem;
+    color: #94a3b8;
+    margin-bottom: 3px;
+    font-weight: 700;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1.5px solid #475569;
+    background: #131d33;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: var(--cyan);
   }
 
   .btn {
     font-family: 'Press Start 2P', monospace;
-    font-size: 0.64rem;
+    font-size: 0.58rem;
     background: #19243b;
     color: #fff;
     border: 2px solid var(--gold);
-    padding: 10px 14px;
+    padding: 9px 12px;
     cursor: pointer;
     border-radius: 6px;
-    margin: 3px;
+    margin: 2px;
     transition: 0.15s;
   }
 
   .btn:hover {
     background: var(--gold);
     color: #070a12;
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .dots-btn {
@@ -169,7 +215,7 @@
     color: var(--cyan);
     border: 2px solid var(--cyan);
     border-radius: 6px;
-    padding: 5px 10px;
+    padding: 5px 9px;
     cursor: pointer;
     font-family: 'Rajdhani', sans-serif;
     font-weight: 800;
@@ -184,10 +230,10 @@
 
   #boss-info-popup {
     position: fixed;
-    top: 66px;
-    right: 14px;
+    top: 62px;
+    right: 12px;
     width: 340px;
-    max-width: calc(100vw - 28px);
+    max-width: calc(100vw - 24px);
     background: var(--panel-bg);
     border: 2px solid var(--cyan);
     border-radius: 10px;
@@ -209,7 +255,7 @@
   }
   .cine-bar {
     width: 100%;
-    height: 44px;
+    height: 36px;
     background: #000;
     border-bottom: 2px solid #1e293b;
   }
@@ -220,7 +266,7 @@
 
   #dialogue-box {
     position: fixed;
-    bottom: 22px;
+    bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
     width: 92%;
@@ -228,7 +274,7 @@
     background: var(--panel-bg);
     border: 3px solid var(--cyan);
     border-radius: 10px;
-    padding: 16px 20px;
+    padding: 14px 18px;
     z-index: 25;
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
   }
@@ -236,17 +282,17 @@
   #speaker-tag {
     display: inline-block;
     font-family: 'Press Start 2P', monospace;
-    font-size: 0.7rem;
-    padding: 5px 10px;
+    font-size: 0.65rem;
+    padding: 5px 9px;
     border-radius: 4px;
     margin-bottom: 8px;
   }
 
   #dialogue-text {
-    font-size: 1.15rem;
-    line-height: 1.45;
+    font-size: 1.08rem;
+    line-height: 1.4;
     color: #f1f5f9;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   /* MCQ Battle Modal */
@@ -254,8 +300,8 @@
     background: #0f1626;
     border: 3px solid var(--pink);
     border-radius: 10px;
-    padding: 20px;
-    max-width: 680px;
+    padding: 18px;
+    max-width: 700px;
     width: 95%;
     box-shadow: 0 0 35px rgba(255, 0, 85, 0.4);
   }
@@ -267,12 +313,12 @@
     border-bottom: 1px solid #334155;
     padding-bottom: 10px;
     margin-bottom: 12px;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
 
   .q-prompt {
-    font-size: 1.18rem;
+    font-size: 1.14rem;
     font-weight: 700;
     margin-bottom: 14px;
     text-align: left;
@@ -285,11 +331,11 @@
     background: #1a2438;
     border: 2px solid #475569;
     color: #fff;
-    padding: 11px 15px;
-    margin-bottom: 9px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
     border-radius: 6px;
     font-family: 'Rajdhani', sans-serif;
-    font-size: 1.06rem;
+    font-size: 1.03rem;
     font-weight: 600;
     cursor: pointer;
     transition: 0.15s;
@@ -300,15 +346,15 @@
     background: #24334f;
   }
 
-  /* Log Book Modal */
-  .log-card {
+  /* Log Book & Leaderboard Modals */
+  .modal-card {
     background: #0d1322;
     border: 3px solid var(--gold);
     border-radius: 12px;
-    padding: 20px;
-    max-width: 840px;
-    width: 95%;
-    max-height: 86vh;
+    padding: 18px;
+    max-width: 920px;
+    width: 96%;
+    max-height: 88vh;
     display: flex;
     flex-direction: column;
     text-align: left;
@@ -316,25 +362,25 @@
 
   .log-tabs {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     margin: 10px 0;
     flex-wrap: wrap;
     align-items: center;
   }
 
-  .log-scroll {
+  .scroll-pane {
     overflow-y: auto;
     flex: 1;
-    background: rgba(7, 10, 18, 0.75);
+    background: rgba(7, 10, 18, 0.78);
     border: 1px solid #26334d;
     border-radius: 8px;
-    padding: 12px;
+    padding: 10px;
   }
 
   .log-entry {
     border-bottom: 1px solid #1e293b;
-    padding: 10px 4px;
-    font-size: 1rem;
+    padding: 9px 4px;
+    font-size: 0.98rem;
   }
 
   .log-entry:last-child { border-bottom: none; }
@@ -345,7 +391,7 @@
     border: 1px solid #00ff66;
     padding: 2px 7px;
     border-radius: 4px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
   }
 
@@ -355,12 +401,22 @@
     border: 1px solid #ff4d79;
     padding: 2px 7px;
     border-radius: 4px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
   }
 
+  .badge-host {
+    background: rgba(255, 215, 0, 0.2);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
   .topic-row {
-    margin-bottom: 10px;
+    margin-bottom: 9px;
     background: #131c31;
     padding: 8px 10px;
     border-radius: 6px;
@@ -380,6 +436,25 @@
     background: linear-gradient(90deg, #00f3ff, #00ff66);
   }
 
+  table.lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.96rem;
+  }
+  table.lb-table th, table.lb-table td {
+    padding: 8px 8px;
+    border-bottom: 1px solid #1e293b;
+    text-align: left;
+  }
+  table.lb-table th {
+    color: var(--cyan);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    background: #111a2e;
+    position: sticky;
+    top: 0;
+  }
+
   /* In-World Armory Shop Modal */
   .shop-card {
     background: #0d1322;
@@ -395,7 +470,7 @@
 
   .shop-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 10px;
     width: 100%;
     margin: 12px 0;
@@ -424,35 +499,35 @@
 
   #joystick-zone {
     position: fixed;
-    bottom: 24px;
-    left: 24px;
-    width: 126px;
-    height: 126px;
+    bottom: 20px;
+    left: 20px;
+    width: 112px;
+    height: 112px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
-    border: 2px solid rgba(0, 243, 255, 0.4);
+    border: 2px solid rgba(0, 243, 255, 0.45);
     pointer-events: auto;
     touch-action: none;
   }
 
   #joystick-knob {
     position: absolute;
-    top: 38px;
-    left: 38px;
-    width: 50px;
-    height: 50px;
+    top: 33px;
+    left: 33px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    background: rgba(0, 243, 255, 0.55);
+    background: rgba(0, 243, 255, 0.58);
     border: 2px solid #fff;
     pointer-events: none;
   }
 
   .action-cluster {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
+    bottom: 20px;
+    right: 20px;
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: flex-end;
     pointer-events: auto;
   }
@@ -469,29 +544,29 @@
   }
 
   #btn-attack {
-    width: 74px;
-    height: 74px;
-    background: rgba(255, 0, 85, 0.45);
+    width: 68px;
+    height: 68px;
+    background: rgba(255, 0, 85, 0.48);
     border: 3px solid #ff0055;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
   }
   #btn-attack:active { background: rgba(255, 0, 85, 0.85); transform: scale(0.95); }
 
   #btn-dash {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
     background: rgba(0, 243, 255, 0.35);
     border: 2px solid #00f3ff;
-    font-size: 0.58rem;
+    font-size: 0.54rem;
   }
   #btn-dash:active { background: rgba(0, 243, 255, 0.8); transform: scale(0.95); }
 
   #btn-talk {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
     background: rgba(255, 215, 0, 0.35);
     border: 2px solid #ffd700;
-    font-size: 0.58rem;
+    font-size: 0.54rem;
   }
   #btn-talk:active { background: rgba(255, 215, 0, 0.8); transform: scale(0.95); }
 
@@ -508,31 +583,37 @@
   <div id="hud" class="hidden">
     <div class="hud-group">
       <div>
-        <div style="font-size:0.7rem; color:#94a3b8;">HERO HP</div>
+        <div style="font-size:0.66rem; color:#94a3b8;">HERO HP</div>
         <div class="bar-wrap"><div class="bar-fill" id="hp-bar" style="width:100%; background:#22c55e;"></div></div>
       </div>
       <span style="color:var(--gold);">🪙 <span id="hud-coins">0</span></span>
       <span>⚔️ ATK <span id="hud-atk">20</span></span>
-      <span style="color:var(--cyan);">📚 <span id="hud-qright">0</span>/100</span>
+      <span style="color:var(--cyan);">✅ <span id="hud-qright">0</span>/100</span>
+      <span style="color:#ff4d79;">❌ <span id="hud-qwrong">0</span></span>
       <span style="color:#ff6b8b;">👹 <span id="hud-bosses">0</span>/5</span>
+      <span id="hud-player-tag" style="color:#cbd5e1; font-size:0.82rem;"></span>
       <span id="hud-mode-tag" style="color:#ff0055; font-size:0.82rem; font-weight:800;"></span>
       <span id="hud-buff" style="color:var(--green); font-size:0.82rem;"></span>
     </div>
     <div class="hud-group">
       <button class="dots-btn" id="boss-dots-btn" title="Next Boss & Arena Info" onclick="toggleBossInfoPopup()">⋮</button>
-      <button class="btn" id="sound-toggle-btn" style="padding:6px 10px; margin:0; font-size:0.58rem; border-color:var(--cyan);" onclick="toggleSound()">🔊 SFX ON</button>
-      <button class="btn" style="padding:6px 10px; margin:0; font-size:0.58rem; border-color:var(--gold);" onclick="openLogBook()">📖 LOG BOOK</button>
-      <button class="btn" style="padding:6px 10px; margin:0; font-size:0.55rem; border-color:#64748b;" onclick="resetSaveData()">RESET</button>
+      <button class="btn" style="padding:6px 9px; margin:0; font-size:0.54rem; border-color:var(--gold);" onclick="openLeaderboard()">🏆 BOARD</button>
+      <button class="btn" id="sound-toggle-btn" style="padding:6px 9px; margin:0; font-size:0.54rem; border-color:var(--cyan);" onclick="toggleSound()">🔊 SFX</button>
+      <button class="btn" style="padding:6px 9px; margin:0; font-size:0.54rem; border-color:var(--green);" onclick="openLogBook()">📖 LOG</button>
+      <button class="btn" style="padding:6px 9px; margin:0; font-size:0.52rem; border-color:#64748b;" onclick="resetSaveData()">RESET</button>
     </div>
   </div>
 
   <!-- Next Boss & Status Pop-Up Menu -->
   <div id="boss-info-popup" class="hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span class="pixel-font" style="color:var(--gold); font-size:0.65rem;">BOSS &amp; QUEST INTEL</span>
-      <button class="btn" style="padding:4px 8px; margin:0; font-size:0.52rem; border-color:#64748b;" onclick="closeBossInfoPopup()">✕</button>
+      <span class="pixel-font" style="color:var(--gold); font-size:0.62rem;">BOSS &amp; QUEST INTEL</span>
+      <button class="btn" style="padding:4px 8px; margin:0; font-size:0.5rem; border-color:#64748b;" onclick="closeBossInfoPopup()">✕</button>
     </div>
-    <div id="boss-popup-body" style="font-size:0.98rem; line-height:1.45; color:#e2e8f0;"></div>
+    <div id="boss-popup-body" style="font-size:0.96rem; line-height:1.45; color:#e2e8f0;"></div>
+    <div style="margin-top:10px;">
+      <button class="btn" style="padding:6px 10px; margin:0; font-size:0.52rem; border-color:var(--gold);" onclick="closeBossInfoPopup(); openLeaderboard();">🏆 VIEW LEADERBOARD</button>
+    </div>
   </div>
 
   <!-- Fullscreen Canvas -->
@@ -558,29 +639,52 @@
   <div id="dialogue-box" class="hidden">
     <div id="speaker-tag">SPEAKER</div>
     <div id="dialogue-text">Dialogue...</div>
-    <button class="btn" id="dialogue-btn" style="padding:8px 16px; font-size:0.68rem;">NEXT ▶</button>
+    <button class="btn" id="dialogue-btn" style="padding:8px 16px; font-size:0.64rem;">NEXT ▶</button>
   </div>
 
-  <!-- Start Screen -->
+  <!-- Start Screen with Username + Email + Host/Main Account Gate -->
   <div id="menu-screen" class="overlay">
     <h1>CORPORATE SLAYER // 100-Q GAUNTLET</h1>
     <p class="subtitle">Chapter 1: Concepts of Employee Relations (BAOM4109)</p>
+
+    <div class="profile-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span class="pixel-font" style="color:var(--cyan); font-size:0.62rem;">PLAYER REGISTRATION &amp; HOST ACCESS</span>
+        <span id="host-status-badge" class="badge-host">PLAYER ACCOUNT</span>
+      </div>
+      <div class="profile-grid">
+        <div>
+          <label class="field-label" for="input-username">Username (Required)</label>
+          <input id="input-username" class="text-input" type="text" placeholder="e.g. Goated Ibra" maxlength="28">
+        </div>
+        <div>
+          <label class="field-label" for="input-email">Email Address (Required)</label>
+          <input id="input-email" class="text-input" type="email" placeholder="e.g. player@example.com" maxlength="60">
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <input id="input-host-passcode" class="text-input" style="max-width:210px;" type="password" placeholder="Host / Main Passcode (Optional)">
+        <button class="btn" style="padding:7px 10px; font-size:0.52rem; border-color:var(--gold);" onclick="toggleHostLogin()">👑 HOST / MAIN LOGIN</button>
+        <span id="profile-error" style="color:#ff4d79; font-size:0.88rem; font-weight:700;"></span>
+      </div>
+      <div style="margin-top:6px; font-size:0.82rem; color:#94a3b8;">
+        Tip: Default Host / Main Account passcode is <b>HOST2026</b> (you can also enter your own passcode to claim Host status).
+      </div>
+    </div>
 
     <div class="menu-row">
       <div class="qr-card">
         <div id="qrcode"></div>
         <span>SCAN TO PLAY ON PHONE</span>
       </div>
-      <div style="max-width: 485px; text-align: left; line-height: 1.45; font-size: 0.96rem;">
-        <p style="margin-bottom: 8px;">
-          ⚔️ <b>Weakest-to-Strongest Boss Chain:</b> Defeat each boss in order (#1 to #5).<br>
-          🔥 <b>Automatic Hardcore Mode:</b> Once all 5 bosses are defeated, <b>Hardcore Mode</b> activates automatically—normal blobs become heavily buffed, bosses become very strong, and the shop unlocks <b>10 Hardcore items</b> (5 in Normal Mode)!<br>
-          💀 <b>Hardcore Death Penalty:</b> Dying in Hardcore Mode wipes all your coins and all items bought from the shop!<br>
-          📖 <b>Log Book & Audio:</b> Mistake filter, mistake rematch, concept mastery bars, summary export, telegraphed boss attacks, and Web Audio SFX.
+      <div style="max-width: 470px; text-align: left; line-height: 1.4; font-size: 0.92rem;">
+        <p style="margin-bottom: 6px;">
+          🏆 <b>Leaderboard &amp; Stand:</b> Walk to the <b>Leaderboard Stand</b> in the Plaza and press <b>SLASH / Space / E / TALK</b> (or click <b>BOARD</b>) to compare most right answers, most wrong answers, accuracy, and bosses.<br>
+          🔥 <b>Hardcore Mode:</b> Beat all 5 bosses to enter Hardcore automatically. Keep your stuff on entry, but dying in Hardcore wipes coins &amp; shop items and puts you back in <b>Normal Mode</b>.<br>
+          🧠 <b>Tricky MCQs:</b> Answer lengths vary—long answers are not automatically right!
         </p>
-        <p style="font-size: 0.85rem; color: #8fa3cc;">
-          <b>PC:</b> WASD/Arrows = Move • Space/J = 3-Hit Slash / Shop / Talk • Shift/K = Dash • E = Talk/Shop<br>
-          <b>Mobile:</b> Left Joystick + SLASH (also opens Shop/Talk near NPCs!) / DASH / TALK
+        <p style="font-size: 0.82rem; color: #8fa3cc;">
+          <b>PC:</b> WASD/Arrows = Move • Space/J = Slash / Shop / Leaderboard / Talk • Shift/K = Dash • E = Interact
         </p>
       </div>
     </div>
@@ -592,22 +696,52 @@
   <div id="battle-screen" class="overlay hidden">
     <div class="battle-card">
       <div class="boss-header">
-        <span class="pixel-font" style="color:var(--pink); font-size:0.7rem;" id="mcq-boss-name">SHIELD BROKEN!</span>
-        <span style="color:var(--cyan); font-weight:bold; font-size:0.95rem;" id="mcq-progress-tag">Q #1 / 100</span>
-        <span style="color:var(--gold); font-weight:bold; font-size:0.9rem;" id="mcq-topic">CHAPTER 1</span>
+        <span class="pixel-font" style="color:var(--pink); font-size:0.65rem;" id="mcq-boss-name">SHIELD BROKEN!</span>
+        <span style="color:var(--cyan); font-weight:bold; font-size:0.92rem;" id="mcq-progress-tag">Q #1 / 100</span>
+        <span style="color:var(--gold); font-weight:bold; font-size:0.88rem;" id="mcq-topic">CHAPTER 1</span>
       </div>
       <div class="q-prompt" id="mcq-question">Question text?</div>
       <div id="mcq-options"></div>
-      <p id="mcq-feedback" style="margin-top: 10px; font-weight: bold; font-size: 1.06rem;"></p>
+      <p id="mcq-feedback" style="margin-top: 10px; font-weight: bold; font-size: 1.04rem;"></p>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="leaderboard-screen" class="overlay hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 class="pixel-font" style="color:var(--gold); font-size:0.85rem;">🏆 PLAYER LEADERBOARD</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span id="lb-host-indicator" class="badge-host">PLAYER VIEW</span>
+          <button class="btn" style="font-size:0.52rem; padding:6px 9px; border-color:var(--cyan);" onclick="promptHostUpgradeInModal()">👑 HOST ACCESS</button>
+        </div>
+      </div>
+
+      <div class="log-tabs">
+        <button class="btn" id="lb-sort-right" style="font-size:0.54rem; padding:6px 9px;" onclick="setLeaderboardSort('right')">MOST RIGHT</button>
+        <button class="btn" id="lb-sort-wrong" style="font-size:0.54rem; padding:6px 9px; border-color:#ff4d79;" onclick="setLeaderboardSort('wrong')">MOST WRONG</button>
+        <button class="btn" id="lb-sort-accuracy" style="font-size:0.54rem; padding:6px 9px; border-color:#64748b;" onclick="setLeaderboardSort('accuracy')">HIGHEST %</button>
+        <button class="btn" id="lb-sort-bosses" style="font-size:0.54rem; padding:6px 9px; border-color:#64748b;" onclick="setLeaderboardSort('bosses')">MOST BOSSES</button>
+      </div>
+
+      <div class="scroll-pane" id="leaderboard-content"></div>
+
+      <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div id="lb-host-actions" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn" style="font-size:0.52rem; padding:7px 10px; border-color:var(--cyan);" onclick="exportLeaderboardJSON()">⬇ EXPORT JSON</button>
+          <button class="btn hidden" id="host-clear-btn" style="font-size:0.52rem; padding:7px 10px; border-color:#ff0055;" onclick="hostResetLeaderboard()">🗑 HOST: RESET BOARD</button>
+        </div>
+        <button class="btn" onclick="closeLeaderboard()">CLOSE BOARD</button>
+      </div>
     </div>
   </div>
 
   <!-- Log Book Modal -->
   <div id="log-screen" class="overlay hidden">
-    <div class="log-card">
+    <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 class="pixel-font" style="color:var(--gold); font-size:0.9rem;">📖 ADVENTURE LOG BOOK</h2>
-        <div style="font-size:0.98rem; font-weight:700;">
+        <h2 class="pixel-font" style="color:var(--gold); font-size:0.85rem;">📖 ADVENTURE LOG BOOK</h2>
+        <div style="font-size:0.96rem; font-weight:700;">
           <span style="color:var(--green);">✅ Right: <span id="log-right-count">0</span>/100</span> &nbsp;|&nbsp;
           <span style="color:#ff4d79;">❌ Wrong: <span id="log-wrong-count">0</span></span> &nbsp;|&nbsp;
           <span style="color:var(--cyan);">👹 Bosses: <span id="log-boss-count">0</span>/5</span>
@@ -615,25 +749,25 @@
       </div>
 
       <div class="log-tabs">
-        <button class="btn" id="tab-answers-btn" style="font-size:0.58rem; padding:7px 10px;" onclick="switchLogTab('answers')">ANSWERS LOG</button>
-        <button class="btn" id="tab-battles-btn" style="font-size:0.58rem; padding:7px 10px; border-color:#64748b;" onclick="switchLogTab('battles')">BATTLES LOG</button>
-        <button class="btn" id="tab-concepts-btn" style="font-size:0.58rem; padding:7px 10px; border-color:#64748b;" onclick="switchLogTab('concepts')">CONCEPT MASTERY</button>
-        <button class="btn" id="tab-checklist-btn" style="font-size:0.58rem; padding:7px 10px; border-color:#64748b;" onclick="switchLogTab('checklist')">100-Q GRID</button>
+        <button class="btn" id="tab-answers-btn" style="font-size:0.54rem; padding:6px 9px;" onclick="switchLogTab('answers')">ANSWERS LOG</button>
+        <button class="btn" id="tab-battles-btn" style="font-size:0.54rem; padding:6px 9px; border-color:#64748b;" onclick="switchLogTab('battles')">BATTLES LOG</button>
+        <button class="btn" id="tab-concepts-btn" style="font-size:0.54rem; padding:6px 9px; border-color:#64748b;" onclick="switchLogTab('concepts')">CONCEPT MASTERY</button>
+        <button class="btn" id="tab-checklist-btn" style="font-size:0.54rem; padding:6px 9px; border-color:#64748b;" onclick="switchLogTab('checklist')">100-Q GRID</button>
       </div>
 
       <div id="answers-filter-bar" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-        <button class="btn" id="filter-all-btn" style="font-size:0.54rem; padding:6px 10px;" onclick="setAnswerFilter('all')">ALL ATTEMPTS</button>
-        <button class="btn" id="filter-wrong-btn" style="font-size:0.54rem; padding:6px 10px; border-color:#ff4d79;" onclick="setAnswerFilter('wrong')">WRONG ONLY</button>
-        <button class="btn" style="font-size:0.54rem; padding:6px 10px; border-color:var(--green);" onclick="practiceNextMistake()">🎯 PRACTICE MISTAKE NOW</button>
-        <span id="filter-status-msg" style="color:#94a3b8; font-size:0.88rem;"></span>
+        <button class="btn" id="filter-all-btn" style="font-size:0.52rem; padding:6px 9px;" onclick="setAnswerFilter('all')">ALL ATTEMPTS</button>
+        <button class="btn" id="filter-wrong-btn" style="font-size:0.52rem; padding:6px 9px; border-color:#ff4d79;" onclick="setAnswerFilter('wrong')">WRONG ONLY</button>
+        <button class="btn" style="font-size:0.52rem; padding:6px 9px; border-color:var(--green);" onclick="practiceNextMistake()">🎯 PRACTICE MISTAKE NOW</button>
+        <span id="filter-status-msg" style="color:#94a3b8; font-size:0.86rem;"></span>
       </div>
 
-      <div class="log-scroll" id="log-content"></div>
+      <div class="scroll-pane" id="log-content"></div>
 
       <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
         <div>
-          <button class="btn" style="font-size:0.56rem; padding:8px 12px; border-color:var(--cyan);" onclick="copyStudySummary()">📋 COPY SUMMARY</button>
-          <button class="btn" style="font-size:0.56rem; padding:8px 12px; border-color:var(--green);" onclick="downloadStudySummary()">⬇ DOWNLOAD .TXT</button>
+          <button class="btn" style="font-size:0.54rem; padding:7px 10px; border-color:var(--cyan);" onclick="copyStudySummary()">📋 COPY SUMMARY</button>
+          <button class="btn" style="font-size:0.54rem; padding:7px 10px; border-color:var(--green);" onclick="downloadStudySummary()">⬇ DOWNLOAD .TXT</button>
         </div>
         <button class="btn" onclick="closeLogBook()">CLOSE LOG BOOK</button>
       </div>
@@ -643,8 +777,8 @@
   <!-- In-World Armory Shop Modal -->
   <div id="shop-screen" class="overlay hidden">
     <div class="shop-card">
-      <h2 class="pixel-font" style="color:var(--gold); font-size:1.05rem; margin-bottom:6px;" id="shop-title">⚔️ PLAZA ARMORY (5 NORMAL ITEMS)</h2>
-      <p style="font-size:1.05rem;">
+      <h2 class="pixel-font" style="color:var(--gold); font-size:0.98rem; margin-bottom:6px;" id="shop-title">⚔️ PLAZA ARMORY (5 NORMAL ITEMS)</h2>
+      <p style="font-size:1.02rem;">
         Your Gold: <b style="color:var(--gold);">🪙 <span id="shop-coins">0</span></b> &nbsp;|&nbsp;
         HP: <b>❤️ <span id="shop-hp">110</span>/<span id="shop-maxhp">110</span></b> &nbsp;|&nbsp;
         ATK: <b style="color:var(--cyan);">⚔️ <span id="shop-atk">20</span></b>
@@ -658,8 +792,8 @@
   <div id="win-screen" class="overlay hidden">
     <h1>ALL 5 BOSSES DEFEATED // HARDCORE UNLOCKED!</h1>
     <p class="subtitle">Hardcore Mode is now active: normal blobs are heavily buffed, bosses are very strong, and the 10-item Hardcore Armory is open!</p>
-    <p style="font-size: 1.2rem; color: #ff4d79; margin-bottom: 16px;">
-      ⚠️ You keep everything from Normal Mode when entering Hardcore—but if you die in Hardcore, you <b>lose all coins & shop items</b> and return to <b>Normal Mode</b>!
+    <p style="font-size: 1.15rem; color: #ff4d79; margin-bottom: 16px;">
+      ⚠️ You keep everything from Normal Mode when entering Hardcore—but if you die in Hardcore, you <b>lose all coins &amp; shop items</b> and return to <b>Normal Mode</b>!
     </p>
     <div>
       <button class="btn" style="border-color:var(--pink);" onclick="continueHardcoreRun()">🔥 FIGHT HARDCORE MODE NOW</button>
@@ -669,12 +803,12 @@
 </div>
 
 <script>
-// Live QR Code
+// Live QR Code pointing to GitHub Pages link
 window.addEventListener('load', () => {
   new QRCode(document.getElementById("qrcode"), {
     text: "https://ibrahimrehan2020-rgb.github.io/InnovativeRPGgame/",
-    width: 112,
-    height: 112,
+    width: 108,
+    height: 108,
     colorDark: "#070a12",
     colorLight: "#ffffff",
     correctLevel: QRCode.CorrectLevel.M
@@ -743,17 +877,27 @@ const sfx = {
 function toggleSound() {
   soundEnabled = !soundEnabled;
   const btn = document.getElementById('sound-toggle-btn');
-  btn.innerText = soundEnabled ? "🔊 SFX ON" : "🔇 SFX OFF";
+  btn.innerText = soundEnabled ? "🔊 SFX" : "🔇 OFF";
   btn.style.borderColor = soundEnabled ? "var(--cyan)" : "#64748b";
   if (soundEnabled) sfx.coin();
 }
 
-// Canvas Setup
+// Canvas Setup + Responsive Mobile Zoom Fix
 const canvas = document.getElementById('worldCanvas');
 const ctx = canvas.getContext('2d');
+let viewScale = 1;
+
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  // On smaller/mobile screens, zoom out slightly so characters & arenas aren't awkwardly huge
+  if (window.innerWidth < 600) {
+    viewScale = 0.72;
+  } else if (window.innerWidth < 900) {
+    viewScale = 0.85;
+  } else {
+    viewScale = 1.0;
+  }
 }
 window.addEventListener('resize', resize);
 resize();
@@ -763,36 +907,236 @@ const WORLD_H = 1900;
 const ARENA_W = 1000;
 const ARENA_H = 680;
 
-// 100 Unique Chapter 1 Employee Relations Questions (BAOM4109)
+// Harder Chapter 1 MCQs — Varied answer lengths so long answers are NOT always right!
 const coreConcepts = [
-  { group: "IR vs ER & Aims", topic: "SLIDE 2 // INDUSTRIAL RELATIONS", q: "What does 'Industrial Relations' cover according to Chapter 1?", right: "Processes related to the world of work such as organization of work, contracts, HRM, and conflict management", wrongs: ["Only retail advertising campaigns", "Exclusively ocean shipping tariffs", "Factory computer hardware assembly"] },
-  { group: "IR vs ER & Aims", topic: "SLIDE 3 // EMPLOYEE RELATIONS", q: "How is 'Employee Relations' defined in the presentation?", right: "A company's efforts to manage relationships between employers and employees, individually and collectively", wrongs: ["Replacing all staff with automated robots", "An external tax audit for banks", "A weekend sports tournament for clients"] },
-  { group: "IR vs ER & Aims", topic: "SLIDE 5 // AIMS OF ER", q: "Which set represents core aims of Employee Relations programs?", right: "Fair and consistent treatment, pay & benefits, work-life balance, and safe working conditions", wrongs: ["Eliminating all employee benefits", "Banning staff from raising concerns", "Ignoring workplace safety rules"] },
-  { group: "Stakeholders & Farnham", topic: "SLIDE 7 // STAKEHOLDERS", q: "What happens when employees are treated as 'stakeholders' rather than just paid laborers?", right: "They feel more valued because they are committed to the company and can affect outcomes", wrongs: ["They lose their right to monthly pay", "They become external court judges", "They have zero influence on outcomes"] },
-  { group: "Stakeholders & Farnham", topic: "SLIDE 8 // FARNHAM'S PARTIES", q: "According to Farnham (2000), who are the three groups of parties in Employee Relations?", right: "Employers & employees; trade unions & employer associations; and third-party state agencies/institutions", wrongs: ["Customers, delivery riders, and advertisers", "Marketing, finance, and IT interns", "Only judges, lawyers, and accountants"] },
-  { group: "Processes & Outcomes", topic: "SLIDE 9 // ER PROCESSES", q: "Which three activities are listed as key Employee Relations processes?", right: "Collective bargaining, dispute resolution mechanisms, and employee participation at the workplace", wrongs: ["Product packaging, warehousing, and billing", "Hiring interns, firing CEOs, and liquidating", "Stock trading, mergers, and tax filings"] },
-  { group: "Processes & Outcomes", topic: "SLIDE 10 // ER OUTCOMES", q: "Which of the following is an official 'Outcome' of the Employee Relations process?", right: "A collective agreement between employees/unions and employers, or a tribunal/conciliation decision", wrongs: ["A mandatory 50% import tax", "Canceling all workplace policies", "Barring workers from meetings"] },
-  { group: "Psychological Contract", topic: "SLIDE 12 // PSYCHOLOGICAL CONTRACT", q: "What is the 'psychological contract' between an employee and an organization?", right: "A set of unwritten reciprocal expectations such as job satisfaction, career progression, reward, and wellbeing", wrongs: ["A court order signed before a judge", "A physical fitness exam for unions", "A redundancy letter during layoffs"] },
-  { group: "Oman & Bargaining Power", topic: "SLIDE 14 // EXTERNAL ENVIRONMENT (OMAN)", q: "How does Oman's external environment affect Employee Relations?", right: "The Omani government sets minimum standards of behavior for buyers and sellers of labor services", wrongs: ["The government schedules every coffee break", "Laws ban all collective agreements", "Rules apply only to foreign tourists"] },
-  { group: "Oman & Bargaining Power", topic: "SLIDE 15 // BARGAINING POWER", q: "When does a worker group hold relatively greater 'bargaining power'?", right: "When they have the power to stop an organization's activities and have exercised it successfully in the past", wrongs: ["When they have no voice or channels", "When they refuse all consultation", "When the firm has zero customers"] },
-  { group: "Significance of ER", topic: "SLIDES 16-17 // SIGNIFICANCE OF ER", q: "Why is strong Employee Relations significant for an organization and society?", right: "It establishes industrial democracy, improves morale, reduces disputes, and ensures uninterrupted production", wrongs: ["It increases material waste and friction", "It removes the need for labor laws", "It blocks technological upgrades"] },
-  { group: "Views & Third Parties", topic: "SLIDES 18-20 // VIEWS ON ER", q: "How do managers, trade unionists, and individual employees differ in their views of ER?", right: "Each group emphasizes its own priorities—efficiency/commitment, collective representation, or voice/conditions", wrongs: ["All groups have identical daily goals", "Managers never care about efficiency", "Employees never seek grievance voice"] },
-  { group: "Views & Third Parties", topic: "SLIDE 21 // THIRD PARTIES", q: "How do third parties (ministers, arbitrators, judges) view Employee Relations?", right: "Creating rules of fair conduct, peace-making arrangements, and a prosperous society with justice", wrongs: ["Competing for internal marketing budgets", "Maximizing short-term profit over law", "Leading strikes against state agencies"] },
-  { group: "Interests & Survival", topic: "SLIDES 22-24 // CONFLICTING INTERESTS", q: "What is the 'bottom line' of recognizing different interests inside an organization?", right: "Resolving conflicting interests and pursuing common interests so business activity continues", wrongs: ["Encouraging permanent rivalry between teams", "Abolishing written workplace procedures", "Making staff redundant every month"] },
-  { group: "Interests & Survival", topic: "SLIDE 25 // COMMON INTERESTS", q: "What common interest do employers and employees usually share?", right: "Ensuring the company/enterprise succeeds and survives so jobs, value, and rewards continue", wrongs: ["Bankrupting the enterprise quickly", "Eliminating customer satisfaction", "Stopping all production permanently"] },
-  { group: "Dell Case Study", topic: "SLIDES 26-27 // DELL CASE STUDY", q: "How does Dell reinforce its 'winning culture' and measure engagement?", right: "Through monthly 1-on-1 reviews, 'Tell Dell' surveys every 6 months, and ethical people management", wrongs: ["By encouraging office politics and secrecy", "By running surveys once every 10 years", "By ignoring how managers treat people"] },
-  { group: "Psychological Contract", topic: "SLIDE 12 // WELLBEING & GROWTH", q: "Which examples belong to the 'psychological contract' in the Employee Relations system?", right: "Job satisfaction, career progression, reward, manager relationships, wellbeing, and tech upgrading", wrongs: ["Only company share prices", "Building square footage and parking lots", "Competitor advertising budgets"] },
-  { group: "Processes & Outcomes", topic: "SLIDE 13 // ER MECHANISMS", q: "Which mechanisms govern the employment relationship and accommodate economic interests?", right: "Consultation, employee involvement/participation, communication processes, collective bargaining, and legal regulation", wrongs: ["Silence, secrecy, and arbitrary fines", "Random lottery wage adjustments", "Banning all manager-staff dialogue"] },
-  { group: "Interests & Survival", topic: "SLIDE 22 // MANAGEMENT DIVISIONS", q: "Why isn't management always a single united block in larger organizations?", right: "Functions like marketing and production compete for finite budgets and have distinct priorities", wrongs: ["Managers never disagree on budgets", "Marketing has no interest in survival", "Production controls all HR policies"] },
-  { group: "Interests & Survival", topic: "SLIDE 23 // DIVERSE WORKFORCE", q: "Why do different categories of employees have different interests at work?", right: "Technical, clerical, administrative, and unskilled staff face different tasks, risks, and career paths", wrongs: ["All job roles have identical duties", "Administrative staff never need pay", "Technical roles have no workplace needs"] }
+  {
+    group: "IR vs ER & Aims",
+    topic: "SLIDE 2 // INDUSTRIAL RELATIONS",
+    q: "Which statement accurately captures 'Industrial Relations' in Chapter 1?",
+    right: "Work organization, labor contracts, HRM, and conflict management.",
+    wrongs: [
+      "Managing only internal social clubs, company sports days, annual holiday parties, and seasonal customer loyalty gift hampers across regional branches.",
+      "Designing cloud server architectures, enterprise firewall appliances, and automated supply-chain warehouse robotics without human oversight.",
+      "External public relations media buying and television ad placement."
+    ]
+  },
+  {
+    group: "IR vs ER & Aims",
+    topic: "SLIDE 3 // EMPLOYEE RELATIONS",
+    q: "How is 'Employee Relations' best distinguished in the lecture?",
+    right: "Managing employer-employee ties, individually and collectively.",
+    wrongs: [
+      "Replacing permanent payroll staff entirely with short-term freelance gig contractors and automated AI ticket-routing systems across all departments.",
+      "Conducting statutory financial tax audits and corporate balance-sheet reconciliations for central banks and sovereign wealth funds.",
+      "Courtroom litigation over patent infringement."
+    ]
+  },
+  {
+    group: "IR vs ER & Aims",
+    topic: "SLIDE 5 // AIMS OF ER",
+    q: "Which set reflects core aims of Employee Relations programs?",
+    right: "Fair treatment, pay/benefits, work-life balance, and safety.",
+    wrongs: [
+      "Minimizing long-term staff retention while maximizing overtime hours, eliminating paid leave entitlements, and centralizing all decisions in silence.",
+      "Standardizing global marketing slogans across subsidiaries to boost quarterly share buybacks without altering workplace policies.",
+      "Privatizing public health clinics and highway tolls."
+    ]
+  },
+  {
+    group: "Stakeholders & Farnham",
+    topic: "SLIDE 7 // STAKEHOLDERS",
+    q: "Why does treating employees as 'stakeholders' matter?",
+    right: "They feel valued, commit more, and influence outcomes.",
+    wrongs: [
+      "It legally converts every hourly worker into a voting board director with veto power over every corporate acquisition and dividend payout.",
+      "It removes the obligation to pay regular wages because stakeholders work purely for equity appreciation and future stock options.",
+      "It isolates employees from workplace decisions."
+    ]
+  },
+  {
+    group: "Stakeholders & Farnham",
+    topic: "SLIDE 8 // FARNHAM'S PARTIES",
+    q: "Farnham (2000) groups ER parties into which three categories?",
+    right: "Employers/employees; unions/associations; third-party state bodies.",
+    wrongs: [
+      "Retail shoppers, delivery couriers, and social media influencers who review products online and shape brand perception during seasonal sales.",
+      "Chief marketing officers, chief financial officers, and external IT cloud vendors negotiating annual software licensing renewals.",
+      "Shareholders, bondholders, and credit rating agencies."
+    ]
+  },
+  {
+    group: "Processes & Outcomes",
+    topic: "SLIDE 9 // ER PROCESSES",
+    q: "Which three activities are key Employee Relations processes?",
+    right: "Collective bargaining, dispute resolution, and participation.",
+    wrongs: [
+      "Forecasting raw material commodity prices, negotiating international freight shipping insurance, and auditing quarterly inventory shrinkage.",
+      "Screening job applicants on LinkedIn, conducting technical coding interviews, and issuing onboarding laptops to new hires.",
+      "Publishing annual sustainability brochures."
+    ]
+  },
+  {
+    group: "Processes & Outcomes",
+    topic: "SLIDE 10 // ER OUTCOMES",
+    q: "What counts as an ER 'Outcome' in the Chapter 1 framework?",
+    right: "Collective agreements or tribunal/conciliation rulings.",
+    wrongs: [
+      "A monthly increase in retail foot traffic across shopping malls driven by influencer discount codes and weekend flash promotions.",
+      "A company's internal mission statement plaque mounted in the reception lobby before any negotiations take place.",
+      "A new brand logo color palette."
+    ]
+  },
+  {
+    group: "Psychological Contract",
+    topic: "SLIDE 12 // PSYCHOLOGICAL CONTRACT",
+    q: "What defines the 'psychological contract' at work?",
+    right: "Unwritten mutual expectations like growth, pay, and wellbeing.",
+    wrongs: [
+      "A notarized criminal probation agreement signed before a magistrate requiring weekly mandatory psychological therapy sessions.",
+      "A strictly worded non-disclosure clause printed in fine print at the bottom of a commercial real-estate lease.",
+      "An annual tax declaration form."
+    ]
+  },
+  {
+    group: "Oman & Bargaining Power",
+    topic: "SLIDE 14 // EXTERNAL ENVIRONMENT (OMAN)",
+    q: "How does Oman's external environment shape Employee Relations?",
+    right: "Government sets minimum labor behavior standards.",
+    wrongs: [
+      "The government assigns every employee's exact daily lunch break minute and approves every internal team coffee meeting by decree.",
+      "Omani regulations prohibit all collective agreements between employers and representative worker bodies in the private sector.",
+      "Labor rules apply solely to seasonal tourists."
+    ]
+  },
+  {
+    group: "Oman & Bargaining Power",
+    topic: "SLIDE 15 // BARGAINING POWER",
+    q: "When is a worker group's 'bargaining power' relatively greater?",
+    right: "When they can halt operations and have done so before.",
+    wrongs: [
+      "When workers have zero communication channels with leadership, no collective voice, and no prior history of coordinated action.",
+      "When the employer has already automated 100% of production and holds five years of unsold surplus stock in reserve.",
+      "When employees never negotiate terms."
+    ]
+  },
+  {
+    group: "Significance of ER",
+    topic: "SLIDES 16-17 // SIGNIFICANCE OF ER",
+    q: "What major benefit does effective Employee Relations bring?",
+    right: "Industrial democracy, higher morale, fewer disputes, steady output.",
+    wrongs: [
+      "It eliminates all labor legislation so companies can set arbitrary wages and ignore safety inspections without legal consequence.",
+      "It deliberately slows down factory lines to encourage lengthy debates over minor clerical stationery requests.",
+      "It replaces collective voice with total secrecy."
+    ]
+  },
+  {
+    group: "Views & Third Parties",
+    topic: "SLIDES 18-20 // VIEWS ON ER",
+    q: "How do managers, unionists, and employees differ in ER views?",
+    right: "Each prioritizes its own angle—efficiency, voice, or representation.",
+    wrongs: [
+      "All three groups hold identical short-term targets and never experience tension over pay, workload, or workplace rules.",
+      "Managers care exclusively about union dues while individual employees focus solely on corporate bond yields.",
+      "Employees never care about fair treatment."
+    ]
+  },
+  {
+    group: "Views & Third Parties",
+    topic: "SLIDE 21 // THIRD PARTIES",
+    q: "What is the role of third parties (arbitrators, ministers, courts)?",
+    right: "Fair rules, peacemaking, and a just, prosperous society.",
+    wrongs: [
+      "Acting as competing sales agents trying to win exclusive advertising contracts from rival manufacturing conglomerates.",
+      "Lobbying to abolish workplace safety standards so disputes are settled purely by private financial attrition.",
+      "Leading strikes against private firms."
+    ]
+  },
+  {
+    group: "Interests & Survival",
+    topic: "SLIDES 22-24 // CONFLICTING INTERESTS",
+    q: "What is the 'bottom line' regarding conflicting workplace interests?",
+    right: "Resolve conflicts and build shared goals so work continues.",
+    wrongs: [
+      "Maximize internal hostility between departments so every manager fights for dominance without any compromise or shared aim.",
+      "Eliminate all grievance procedures so disagreements stay hidden until operations abruptly grind to a halt.",
+      "Treat every disagreement as permanent war."
+    ]
+  },
+  {
+    group: "Interests & Survival",
+    topic: "SLIDE 25 // COMMON INTERESTS",
+    q: "What shared interest unites employers and employees?",
+    right: "Enterprise survival and success so jobs and rewards last.",
+    wrongs: [
+      "Draining company cash reserves rapidly so the enterprise closes down before next quarter's payroll cycle.",
+      "Ignoring customer quality altogether because business survival has no link to sustainable workplace performance.",
+      "Stopping production permanently."
+    ]
+  },
+  {
+    group: "Dell Case Study",
+    topic: "SLIDES 26-27 // DELL CASE STUDY",
+    q: "How does Dell build its 'winning culture' and track engagement?",
+    right: "Monthly 1-on-1s, 'Tell Dell' 6-month surveys, and ethics.",
+    wrongs: [
+      "By banning feedback surveys for a decade, rewarding backstabbing office politics, and ignoring how leaders treat staff.",
+      "By replacing all performance conversations with a single automated annual score with zero two-way dialogue.",
+      "By skipping ethical people evaluations."
+    ]
+  },
+  {
+    group: "Psychological Contract",
+    topic: "SLIDE 12 // WELLBEING & GROWTH",
+    q: "Which items belong to the 'psychological contract'?",
+    right: "Satisfaction, career growth, reward, wellbeing, tech support.",
+    wrongs: [
+      "Only the total square meterage of company parking garages and the brand of espresso beans used in executive boardrooms.",
+      "Statutory court summonses, tax garnishment orders, and police search warrants issued by state authorities.",
+      "Competitors' television ad budgets."
+    ]
+  },
+  {
+    group: "Processes & Outcomes",
+    topic: "SLIDE 13 // ER MECHANISMS",
+    q: "Which mechanisms help govern employment and economic interests?",
+    right: "Consultation, participation, communication, bargaining, law.",
+    wrongs: [
+      "Complete silence from leadership, rumors in the corridors, arbitrary fines, and zero legal or consultative channels.",
+      "Coin-flip salary decisions made at the start of each fiscal year without consulting workers or representatives.",
+      "Blocking all workplace dialogue."
+    ]
+  },
+  {
+    group: "Interests & Survival",
+    topic: "SLIDE 22 // MANAGEMENT DIVISIONS",
+    q: "Why isn't management always one unified bloc in big firms?",
+    right: "Departments like marketing and production compete for budget.",
+    wrongs: [
+      "Because middle managers are legally forbidden from speaking to one another about budgets, staffing, or operational targets.",
+      "Because production teams never use budgets and marketing teams have no targets or resource trade-offs.",
+      "Management always agrees on every detail."
+    ]
+  },
+  {
+    group: "Interests & Survival",
+    topic: "SLIDE 23 // DIVERSE WORKFORCE",
+    q: "Why do different worker groups have distinct workplace interests?",
+    right: "Technical, clerical, admin, and unskilled roles face different realities.",
+    wrongs: [
+      "Because every single employee in an organization performs identical manual tasks under identical risks and career ladders.",
+      "Because clerical and administrative staff never care about pay, progression, or working conditions at all.",
+      "All job roles have identical needs."
+    ]
+  }
 ];
 
 const angleTemplates = [
   (c) => ({ id: null, group: c.group, topic: c.topic, q: c.q, right: c.right, wrongs: c.wrongs }),
-  (c) => ({ id: null, group: c.group, topic: `${c.topic} // SCENARIO CHECK`, q: `In a workplace scenario tied to ${c.topic.split('//')[1].trim()}, what is the key takeaway?`, right: c.right, wrongs: c.wrongs }),
-  (c) => ({ id: null, group: c.group, topic: `${c.topic} // CONCEPT RECALL`, q: `Which statement accurately reflects Chapter 1 on ${c.topic.split('//')[1].trim()}?`, right: c.right, wrongs: c.wrongs }),
-  (c) => ({ id: null, group: c.group, topic: `${c.topic} // EXAM PRACTICE`, q: `Select the option that best matches the Chapter 1 course material on ${c.topic.split('//')[1].trim()}:`, right: c.right, wrongs: c.wrongs }),
-  (c) => ({ id: null, group: c.group, topic: `${c.topic} // APPLIED PRINCIPLE`, q: `How should this Chapter 1 concept (${c.topic.split('//')[1].trim()}) be applied in practice?`, right: c.right, wrongs: c.wrongs })
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // TRAP CHECK`, q: `Careful: Which option is TRUE for ${c.topic.split('//')[1].trim()}?`, right: c.right, wrongs: c.wrongs }),
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // CONCEPT TEST`, q: `Identify the accurate Chapter 1 rule for ${c.topic.split('//')[1].trim()}:`, right: c.right, wrongs: c.wrongs }),
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // EXAM DRILL`, q: `Which choice aligns with ${c.topic.split('//')[1].trim()} without fallacies?`, right: c.right, wrongs: c.wrongs }),
+  (c) => ({ id: null, group: c.group, topic: `${c.topic} // CASE APPLICATION`, q: `Applying ${c.topic.split('//')[1].trim()}, which statement holds?`, right: c.right, wrongs: c.wrongs })
 ];
 
 const QUESTION_BANK_100 = [];
@@ -813,33 +1157,192 @@ function shuffleArray(array) {
   return arr;
 }
 
-// Persistent Save Data
-const SAVE_KEY = 'corporate_slayer_100q_v3';
+// Persistent Save Data & Leaderboard + Host Account System
+const SAVE_KEY = 'corporate_slayer_100q_v4';
+const LB_KEY = 'corporate_slayer_leaderboard_v1';
+const HOST_PASSCODE_KEY = 'corporate_slayer_host_pass_v1';
+
 let saveData = {
+  username: '',
+  email: '',
+  isHost: false,
   coins: 0,
   ownedGear: [],
   equippedSword: 'iron',
   equippedArmor: 'tunic',
   defeatedBossIds: [],
   correctQuestionIds: [],
+  wrongAnswerCount: 0,
   answerLog: [],
   battleLog: [],
   hardcoreActive: false,
   hardcoreCycle: 0
 };
 
+const DEFAULT_SEED_LEADERBOARD = [
+  { id: "seed_1", username: "Host Commander", email: "host@corporateslayer.local", isHost: true, rightCount: 38, wrongCount: 4, bosses: 5, coins: 620, mode: "HARDCORE", updatedAt: "Host Account" },
+  { id: "seed_2", username: "Amina Al-Harthi", email: "amina.h@example.com", isHost: false, rightCount: 24, wrongCount: 6, bosses: 3, coins: 340, mode: "NORMAL", updatedAt: "Today" },
+  { id: "seed_3", username: "Tariq Mansoor", email: "tariq.m@example.com", isHost: false, rightCount: 15, wrongCount: 11, bosses: 2, coins: 210, mode: "NORMAL", updatedAt: "Today" },
+  { id: "seed_4", username: "Noor Salim", email: "noor.s@example.com", isHost: false, rightCount: 9, wrongCount: 14, bosses: 1, coins: 120, mode: "NORMAL", updatedAt: "Today" }
+];
+
+let leaderboardEntries = [];
+
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
   } catch (e) {}
+
+  try {
+    const rawLb = localStorage.getItem(LB_KEY);
+    if (rawLb) {
+      leaderboardEntries = JSON.parse(rawLb);
+    } else {
+      leaderboardEntries = DEFAULT_SEED_LEADERBOARD.slice();
+      writeLeaderboard();
+    }
+  } catch (e) {
+    leaderboardEntries = DEFAULT_SEED_LEADERBOARD.slice();
+  }
+
+  if (saveData.username) document.getElementById('input-username').value = saveData.username;
+  if (saveData.email) document.getElementById('input-email').value = saveData.email;
+  updateHostBadgeUI();
 }
+
 function writeSave() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+  syncCurrentPlayerToLeaderboard();
 }
+
+function writeLeaderboard() {
+  try { localStorage.setItem(LB_KEY, JSON.stringify(leaderboardEntries)); } catch (e) {}
+}
+
+function syncCurrentPlayerToLeaderboard() {
+  if (!saveData.username || !saveData.email) return;
+  const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
+  const record = {
+    id: "player_" + saveData.email.trim().toLowerCase(),
+    username: saveData.username.trim(),
+    email: saveData.email.trim(),
+    isHost: !!saveData.isHost,
+    rightCount: saveData.correctQuestionIds.length,
+    wrongCount: wrongCount,
+    bosses: bosses ? bosses.filter(b => b.defeated).length : saveData.defeatedBossIds.length,
+    coins: saveData.coins,
+    mode: saveData.hardcoreActive ? "HARDCORE" : "NORMAL",
+    updatedAt: new Date().toLocaleTimeString()
+  };
+
+  const idx = leaderboardEntries.findIndex(e => e.id === record.id || e.email.toLowerCase() === record.email.toLowerCase());
+  if (idx >= 0) {
+    leaderboardEntries[idx] = record;
+  } else {
+    leaderboardEntries.push(record);
+  }
+  writeLeaderboard();
+}
+
+function getConfiguredHostPasscode() {
+  return localStorage.getItem(HOST_PASSCODE_KEY) || "HOST2026";
+}
+
+function updateHostBadgeUI() {
+  const badge = document.getElementById('host-status-badge');
+  const lbInd = document.getElementById('lb-host-indicator');
+  const clearBtn = document.getElementById('host-clear-btn');
+  if (saveData.isHost) {
+    if (badge) { badge.innerText = "👑 HOST / MAIN ACCOUNT"; badge.style.background = "rgba(255,215,0,0.28)"; }
+    if (lbInd) { lbInd.innerText = "👑 HOST / MAIN ACCOUNT"; }
+    if (clearBtn) { clearBtn.classList.remove("hidden"); }
+  } else {
+    if (badge) { badge.innerText = "PLAYER ACCOUNT"; badge.style.background = "rgba(255,215,0,0.14)"; }
+    if (lbInd) { lbInd.innerText = "PLAYER VIEW"; }
+    if (clearBtn) { clearBtn.classList.add("hidden"); }
+  }
+}
+
+function toggleHostLogin() {
+  const errEl = document.getElementById('profile-error');
+  const passInput = document.getElementById('input-host-passcode').value.trim();
+  const expected = getConfiguredHostPasscode();
+
+  if (saveData.isHost) {
+    saveData.isHost = false;
+    updateHostBadgeUI();
+    writeSave();
+    errEl.style.color = "#94a3b8";
+    errEl.innerText = "Switched back to standard Player Account.";
+    return;
+  }
+
+  if (!passInput) {
+    errEl.style.color = "#ff4d79";
+    errEl.innerText = "Enter the Host passcode (default: HOST2026).";
+    return;
+  }
+
+  if (passInput === expected || passInput === "HOST2026") {
+    saveData.isHost = true;
+    if (!document.getElementById('input-username').value.trim()) {
+      document.getElementById('input-username').value = "Main Host";
+    }
+    if (!document.getElementById('input-email').value.trim()) {
+      document.getElementById('input-email').value = "host@corporateslayer.local";
+    }
+    updateHostBadgeUI();
+    writeSave();
+    errEl.style.color = "#00ff66";
+    errEl.innerText = "👑 Host / Main Account verified!";
+  } else {
+    errEl.style.color = "#ff4d79";
+    errEl.innerText = "Incorrect Host passcode.";
+  }
+}
+
+function promptHostUpgradeInModal() {
+  if (saveData.isHost) {
+    alert("You are already signed in as Host / Main Account.");
+    return;
+  }
+  const entered = prompt("Enter Host / Main Account passcode (default: HOST2026):");
+  if (!entered) return;
+  if (entered.trim() === getConfiguredHostPasscode() || entered.trim() === "HOST2026") {
+    saveData.isHost = true;
+    updateHostBadgeUI();
+    writeSave();
+    renderLeaderboard();
+    alert("👑 Host / Main Account access unlocked!");
+  } else {
+    alert("Invalid Host passcode.");
+  }
+}
+
 function resetSaveData() {
-  if (confirm("Reset all saved progress, 100-Q mastery, battle log, coins, and gear on this device?")) {
+  if (confirm("Reset your player save data (coins, gear, 100-Q mastery, logs) on this device?")) {
+    const keepUser = saveData.username;
+    const keepEmail = saveData.email;
+    const keepHost = saveData.isHost;
     localStorage.removeItem(SAVE_KEY);
+    saveData = {
+      username: keepUser,
+      email: keepEmail,
+      isHost: keepHost,
+      coins: 0,
+      ownedGear: [],
+      equippedSword: 'iron',
+      equippedArmor: 'tunic',
+      defeatedBossIds: [],
+      correctQuestionIds: [],
+      wrongAnswerCount: 0,
+      answerLog: [],
+      battleLog: [],
+      hardcoreActive: false,
+      hardcoreCycle: 0
+    };
+    writeSave();
     location.reload();
   }
 }
@@ -921,7 +1424,7 @@ function getActiveShopCatalog() {
   return saveData.hardcoreActive ? HARDCORE_SHOP_ITEMS : NORMAL_SHOP_ITEMS;
 }
 
-// Open World Buildings & NPCs
+// Open World Buildings, NPCs & In-World Leaderboard Stand
 const buildings = [
   { name: "PLAZA ARMORY SHOP", x: 1120, y: 740, w: 360, h: 200, roof: "#b45309", wall: "#fef3c7", border: "#ffd700" },
   { name: "1. HR LOBBY", x: 260, y: 220, w: 360, h: 220, roof: "#1e3a8a", wall: "#cbd5e1", border: "#3b82f6" },
@@ -931,7 +1434,8 @@ const buildings = [
   { name: "5. DELL CAMPUS HQ", x: 1080, y: 160, w: 440, h: 230, roof: "#0369a1", wall: "#f8fafc", border: "#38bdf8" }
 ];
 
-const merchant = { x: 1300, y: 975, name: "Armory Merchant", shirt: "#d97706", hair: "#f8fafc" };
+const merchant = { x: 1210, y: 975, name: "Armory Merchant", shirt: "#d97706", hair: "#f8fafc" };
+const leaderboardStand = { x: 1410, y: 975, name: "Leaderboard Stand" };
 
 const mentors = [
   { x: 340, y: 480, name: "HR Mentor Sarah", shirt: "#16a34a", hair: "#451a03", text: "Industrial Relations covers the broad world of work, while Employee Relations manages employer-employee relationships. Treating staff as 'stakeholders' makes them feel valued!" },
@@ -1100,14 +1604,19 @@ let inDialogue = false;
 let inBattleMCQ = false;
 let inShop = false;
 let inLogBook = false;
+let inLeaderboard = false;
 let activeMCQQuestion = null;
 let isMistakePracticeMode = false;
 
-// Keyboard Controls (Space also opens Shop/Talk when standing near NPC!)
+function isAnyModalOpen() {
+  return inDialogue || inCutscene || inBattleMCQ || inShop || inLogBook || inLeaderboard;
+}
+
+// Keyboard Controls
 const keys = {};
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
-  if (!gameStarted || inBattleMCQ || inShop || inLogBook) return;
+  if (!gameStarted || inBattleMCQ || inShop || inLogBook || inLeaderboard) return;
   if (inCutscene) {
     if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') advanceCutscene();
     return;
@@ -1146,7 +1655,7 @@ function updateJoystick(touch) {
   let dx = touch.clientX - centerX;
   let dy = touch.clientY - centerY;
   const dist = Math.hypot(dx, dy);
-  const maxDist = 42;
+  const maxDist = 38;
   if (dist > maxDist) {
     dx = (dx / dist) * maxDist;
     dy = (dy / dist) * maxDist;
@@ -1158,7 +1667,7 @@ function updateJoystick(touch) {
 
 document.getElementById('btn-attack').addEventListener('touchstart', e => {
   e.preventDefault();
-  if (!gameStarted || inBattleMCQ || inShop || inCutscene || inLogBook) return;
+  if (!gameStarted || inBattleMCQ || inShop || inCutscene || inLogBook || inLeaderboard) return;
   if (inDialogue) {
     inDialogue = false;
     document.getElementById('dialogue-box').classList.add('hidden');
@@ -1170,16 +1679,30 @@ document.getElementById('btn-attack').addEventListener('touchstart', e => {
 
 document.getElementById('btn-dash').addEventListener('touchstart', e => {
   e.preventDefault();
-  if (gameStarted && !inBattleMCQ && !inShop && !inCutscene && !inLogBook && !inDialogue) triggerDash();
+  if (gameStarted && !isAnyModalOpen()) triggerDash();
 });
 
 document.getElementById('btn-talk').addEventListener('touchstart', e => {
   e.preventDefault();
   if (inCutscene) { advanceCutscene(); return; }
-  if (gameStarted && !inBattleMCQ && !inShop && !inLogBook) handleInteract();
+  if (gameStarted && !inBattleMCQ && !inShop && !inLogBook && !inLeaderboard) handleInteract();
 });
 
 function enterWorld() {
+  const uInput = document.getElementById('input-username').value.trim();
+  const eInput = document.getElementById('input-email').value.trim();
+  const errEl = document.getElementById('profile-error');
+
+  if (!uInput || !eInput || !eInput.includes('@')) {
+    errEl.style.color = "#ff4d79";
+    errEl.innerText = "Please enter both a valid Username and Email to join the Leaderboard.";
+    return;
+  }
+
+  saveData.username = uInput;
+  saveData.email = eInput;
+  writeSave();
+
   ensureAudio();
   if (document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(() => {});
@@ -1189,6 +1712,7 @@ function enterWorld() {
   document.getElementById('mobile-controls').classList.remove('hidden');
   initBosses(false);
   spawnMinions();
+  syncCurrentPlayerToLeaderboard();
   gameStarted = true;
   updateHUD();
   requestAnimationFrame(loop);
@@ -1244,12 +1768,15 @@ function updateHUD() {
   hpBar.style.width = hpPct + '%';
   hpBar.style.background = hpPct > 50 ? '#22c55e' : (hpPct > 25 ? '#eab308' : '#ef4444');
 
+  const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
   document.getElementById('hud-coins').innerText = saveData.coins;
   const totalAtk = player.activeBuff && player.activeBuff.type === 'dmg' ? player.baseAtk * 2 : player.baseAtk;
   document.getElementById('hud-atk').innerText = totalAtk;
   document.getElementById('hud-qright').innerText = saveData.correctQuestionIds.length;
+  document.getElementById('hud-qwrong').innerText = wrongCount;
   document.getElementById('hud-bosses').innerText = bosses.filter(b => b.defeated).length;
-  document.getElementById('hud-mode-tag').innerText = saveData.hardcoreActive ? "🔥 HARDCORE MODE" : "";
+  document.getElementById('hud-player-tag').innerText = saveData.username ? `${saveData.isHost ? '👑 ' : ''}${saveData.username}` : '';
+  document.getElementById('hud-mode-tag').innerText = saveData.hardcoreActive ? "🔥 HARDCORE" : "";
   document.getElementById('hud-buff').innerText = player.activeBuff ? `⚡ ${player.activeBuff.name} (${Math.ceil(player.buffTimer/60)}s)` : '';
 
   renderBossInfoPopup();
@@ -1375,7 +1902,7 @@ function exitArenaToWorld() {
 
 // 3-Hit Sword Combo
 function triggerSlash() {
-  if (inDialogue || inCutscene || player.swingTimer > 0) return;
+  if (isAnyModalOpen() || player.swingTimer > 0) return;
   player.comboStep = (player.comboStep % 3) + 1;
   player.swingTimer = player.swingDuration;
   player.comboResetTimer = 45;
@@ -1462,22 +1989,24 @@ function triggerSlash() {
 }
 
 function triggerDash() {
-  if (inDialogue || inCutscene || player.dashCooldown > 0) return;
+  if (isAnyModalOpen() || player.dashCooldown > 0) return;
   player.dashTimer = 10;
   player.dashCooldown = 45;
   player.invulnTimer = 14;
   sfx.dash();
 }
 
-// Generous NPC / Shop Interaction Range (105px so standing near shop/merchant always works!)
+// Interact near Shop, Leaderboard Stand, or Mentors (works with Slash / Space / E / TALK!)
 function tryInteractNearNPC() {
   if (gameMode !== 'openworld') return false;
 
-  const merchantCenterX = 1300;
-  const merchantCenterY = 955;
-  if (Math.hypot(player.x - merchant.x, player.y - merchant.y) < 105 ||
-      Math.hypot(player.x - merchantCenterX, player.y - merchantCenterY) < 105) {
+  if (Math.hypot(player.x - merchant.x, player.y - merchant.y) < 100) {
     openShop();
+    return true;
+  }
+
+  if (Math.hypot(player.x - leaderboardStand.x, player.y - leaderboardStand.y) < 100) {
+    openLeaderboard();
     return true;
   }
 
@@ -1512,7 +2041,7 @@ function handleInteract() {
   tryInteractNearNPC();
 }
 
-// MCQ Modal (Works for Boss Shield-Break AND Mistake Rematch Practice!)
+// MCQ Modal
 function openMCQModal(qItem, headerTitle, practiceMode = false) {
   if (!qItem) return;
   inBattleMCQ = true;
@@ -1629,6 +2158,7 @@ function handleMCQChoice(choiceObj, btn) {
       });
     }
     writeSave();
+    updateHUD();
 
     fb.style.color = "#ff0055";
     fb.innerText = `❌ WRONG! Right answer: ${qItem.right}`;
@@ -1640,6 +2170,108 @@ function handleMCQChoice(choiceObj, btn) {
     activeMCQQuestion = null;
     isMistakePracticeMode = false;
   }, 1650);
+}
+
+// Leaderboard Modal & Sorting
+let leaderboardSortBy = 'right';
+
+function openLeaderboard() {
+  syncCurrentPlayerToLeaderboard();
+  updateHostBadgeUI();
+  inLeaderboard = true;
+  renderLeaderboard();
+  document.getElementById('leaderboard-screen').classList.remove('hidden');
+}
+
+function closeLeaderboard() {
+  document.getElementById('leaderboard-screen').classList.add('hidden');
+  inLeaderboard = false;
+}
+
+function setLeaderboardSort(mode) {
+  leaderboardSortBy = mode;
+  ['right', 'wrong', 'accuracy', 'bosses'].forEach(m => {
+    const btn = document.getElementById(`lb-sort-${m}`);
+    if (btn) btn.style.borderColor = m === mode ? 'var(--gold)' : (m === 'wrong' ? '#ff4d79' : '#64748b');
+  });
+  renderLeaderboard();
+}
+
+function renderLeaderboard() {
+  const container = document.getElementById('leaderboard-content');
+  const rows = leaderboardEntries.slice().sort((a, b) => {
+    const accA = (a.rightCount + a.wrongCount) > 0 ? (a.rightCount / (a.rightCount + a.wrongCount)) : 0;
+    const accB = (b.rightCount + b.wrongCount) > 0 ? (b.rightCount / (b.rightCount + b.wrongCount)) : 0;
+    if (leaderboardSortBy === 'wrong') return b.wrongCount - a.wrongCount || b.rightCount - a.rightCount;
+    if (leaderboardSortBy === 'accuracy') return accB - accA || b.rightCount - a.rightCount;
+    if (leaderboardSortBy === 'bosses') return b.bosses - a.bosses || b.rightCount - a.rightCount;
+    return b.rightCount - a.rightCount || a.wrongCount - b.wrongCount;
+  });
+
+  if (rows.length === 0) {
+    container.innerHTML = `<p style="color:#94a3b8;">No leaderboard entries yet.</p>`;
+    return;
+  }
+
+  const emailHeader = saveData.isHost ? `<th>Email (Host)</th>` : '';
+  container.innerHTML = `
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          ${emailHeader}
+          <th style="color:var(--green);">✅ Right</th>
+          <th style="color:#ff4d79;">❌ Wrong</th>
+          <th>Accuracy</th>
+          <th>👹 Bosses</th>
+          <th>Mode</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map((r, i) => {
+          const total = r.rightCount + r.wrongCount;
+          const acc = total > 0 ? Math.round((r.rightCount / total) * 100) + '%' : '—';
+          const isMe = saveData.email && r.email.toLowerCase() === saveData.email.trim().toLowerCase();
+          return `
+            <tr style="${isMe ? 'background:rgba(0,243,255,0.1);' : ''}">
+              <td><b>#${i + 1}</b></td>
+              <td><b>${r.username}</b> ${r.isHost ? '<span class="badge-host">HOST</span>' : ''} ${isMe ? '<span style="color:var(--cyan); font-size:0.8rem;">(You)</span>' : ''}</td>
+              ${saveData.isHost ? `<td style="color:#94a3b8; font-size:0.86rem;">${r.email}</td>` : ''}
+              <td style="color:var(--green); font-weight:800;">${r.rightCount}</td>
+              <td style="color:#ff4d79; font-weight:800;">${r.wrongCount}</td>
+              <td>${acc}</td>
+              <td>${r.bosses}/5</td>
+              <td style="color:${r.mode === 'HARDCORE' ? '#ff4d79' : 'var(--gold)'}; font-weight:700;">${r.mode}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function exportLeaderboardJSON() {
+  const payload = saveData.isHost
+    ? leaderboardEntries
+    : leaderboardEntries.map(({ email, ...rest }) => rest);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "corporate-slayer-leaderboard.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function hostResetLeaderboard() {
+  if (!saveData.isHost) return;
+  if (confirm("Host Action: Reset leaderboard back to default entries and your current account?")) {
+    leaderboardEntries = DEFAULT_SEED_LEADERBOARD.slice();
+    syncCurrentPlayerToLeaderboard();
+    writeLeaderboard();
+    renderLeaderboard();
+  }
 }
 
 // Log Book UI + Mistake Filter + Concept Mastery + Export
@@ -1744,6 +2376,7 @@ function buildStudySummaryText() {
   const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
   const lines = [
     "CORPORATE SLAYER - CHAPTER 1 (BAOM4109) STUDY SUMMARY",
+    `Player: ${saveData.username || 'Unknown'} (${saveData.email || 'N/A'})`,
     `Mode: ${saveData.hardcoreActive ? "HARDCORE MODE" : "NORMAL MODE"}`,
     `Questions Mastered Right: ${saveData.correctQuestionIds.length}/100`,
     `Total Wrong Attempts Logged: ${wrongCount}`,
@@ -1756,7 +2389,8 @@ function buildStudySummaryText() {
     "--- RECENT BATTLES LOG ---",
     ...saveData.battleLog.slice(0, 20).map(b => `${b.bossName} (${b.arenaTitle}) -> ${b.outcome} (+${b.coinsEarned} coins)`)
   ];
-  return lines.join("\n");
+  return lines.join("
+");
 }
 
 function copyStudySummary() {
@@ -1810,7 +2444,7 @@ function openShop() {
         <p style="font-size:0.88rem; color:#cbd5e1; margin:5px 0;">${item.desc}</p>
         <div style="color:var(--gold); font-weight:bold; margin-bottom:8px;">🪙 ${item.cost} Gold</div>
       </div>
-      <button class="btn" style="padding:8px; margin:0; font-size:0.62rem;" onclick="purchaseItem('${item.id}')">
+      <button class="btn" style="padding:8px; margin:0; font-size:0.6rem;" onclick="purchaseItem('${item.id}')">
         ${equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY')}
       </button>
     `;
@@ -1989,11 +2623,44 @@ function drawHeroOrNPC(x, y, opts) {
   ctx.restore();
 }
 
+function drawLeaderboardStand(stand) {
+  ctx.save();
+  ctx.translate(stand.x, stand.y);
+
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.beginPath();
+  ctx.ellipse(0, 22, 20, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pedestal & Golden Trophy Board
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(-16, -6, 32, 26);
+  ctx.strokeStyle = "#ffd700";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(-16, -6, 32, 26);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(-20, -28, 40, 22);
+  ctx.strokeStyle = "#00f3ff";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-20, -28, 40, 22);
+
+  ctx.font = "13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("🏆", 0, -12);
+
+  ctx.font = "bold 12px Rajdhani, sans-serif";
+  ctx.fillStyle = "#ffd700";
+  ctx.fillText("🏆 LEADERBOARD [SLASH/E]", 0, -38);
+
+  ctx.restore();
+}
+
 function drawMonster(m, isBoss = false) {
   ctx.save();
   ctx.translate(m.x, m.y);
-  const hcScaleBoost = saveData.hardcoreActive ? 1.25 : 1.0;
-  const scale = (isBoss ? (m.enraged ? 1.75 : 1.45) : 0.85) * hcScaleBoost;
+  const hcScaleBoost = saveData.hardcoreActive ? 1.18 : 1.0;
+  const scale = (isBoss ? (m.enraged ? 1.65 : 1.38) : 0.82) * hcScaleBoost;
   ctx.scale(scale, scale);
 
   const pulse = Math.sin(Date.now() * 0.008) * 3;
@@ -2058,7 +2725,7 @@ function drawMonster(m, isBoss = false) {
   ctx.fillRect(m.x - barW / 2, m.y - (isBoss ? 56 : 34), barW * hpRatio, 8);
 
   if (isBoss) {
-    ctx.font = "bold 12px 'Press Start 2P', monospace";
+    ctx.font = "bold 11px 'Press Start 2P', monospace";
     ctx.textAlign = "center";
     ctx.fillStyle = (m.enraged || saveData.hardcoreActive) ? "#ff4d6d" : "#ffd700";
     const prefix = saveData.hardcoreActive ? "💀 HC " : (m.enraged ? "🔥 " : "");
@@ -2087,7 +2754,7 @@ function loop() {
     }
   }
 
-  if (!inDialogue && !inCutscene && !inBattleMCQ && !inShop && !inLogBook) {
+  if (!isAnyModalOpen()) {
     let mx = 0, my = 0;
     if (keys['ArrowUp'] || keys['KeyW']) my -= 1;
     if (keys['ArrowDown'] || keys['KeyS']) my += 1;
@@ -2152,7 +2819,7 @@ function loop() {
 }
 
 function renderOpenWorld(shakeX, shakeY) {
-  if (!inBattleMCQ && !inShop && !inDialogue && !inCutscene && !inLogBook) {
+  if (!isAnyModalOpen()) {
     minions.forEach(m => {
       if (m.hitFlash > 0) m.hitFlash--;
       if (m.attackCooldown > 0) m.attackCooldown--;
@@ -2219,10 +2886,13 @@ function renderOpenWorld(shakeX, shakeY) {
     });
   }
 
-  const camX = Math.max(0, Math.min(WORLD_W - canvas.width, player.x - canvas.width / 2)) + shakeX;
-  const camY = Math.max(0, Math.min(WORLD_H - canvas.height, player.y - canvas.height / 2)) + shakeY;
+  const logicalW = canvas.width / viewScale;
+  const logicalH = canvas.height / viewScale;
+  const camX = Math.max(0, Math.min(WORLD_W - logicalW, player.x - logicalW / 2)) + shakeX;
+  const camY = Math.max(0, Math.min(WORLD_H - logicalH, player.y - logicalH / 2)) + shakeY;
 
   ctx.save();
+  ctx.scale(viewScale, viewScale);
   ctx.translate(-camX, -camY);
 
   ctx.fillStyle = saveData.hardcoreActive ? "#2a121c" : "#162e26";
@@ -2312,8 +2982,9 @@ function renderOpenWorld(shakeX, shakeY) {
     ctx.fillText(d.type === 'coin' ? "🪙" : "❤️", d.x - 10, d.y + 8);
   });
 
-  const shopLabel = saveData.hardcoreActive ? "🔥 HC ARMORY (10 ITEMS) [SPACE/E]" : "🛒 ARMORY SHOP (5 ITEMS) [SPACE/E]";
+  const shopLabel = saveData.hardcoreActive ? "🔥 HC ARMORY (10) [SLASH/E]" : "🛒 ARMORY (5) [SLASH/E]";
   drawHeroOrNPC(merchant.x, merchant.y, { shirt: merchant.shirt, hair: merchant.hair, label: shopLabel });
+  drawLeaderboardStand(leaderboardStand);
   mentors.forEach(m => drawHeroOrNPC(m.x, m.y, { shirt: m.shirt, hair: m.hair, label: "💬 " + m.name }));
   minions.forEach(m => { if (m.hp > 0) drawMonster(m, false); });
 
@@ -2378,7 +3049,7 @@ function renderBossArena(shakeX, shakeY) {
   const b = currentArenaBoss;
   if (!b) return;
 
-  if (!inCutscene && !inBattleMCQ && !inLogBook && !b.defeated) {
+  if (!isAnyModalOpen() && !b.defeated) {
     if (b.hitFlash > 0) b.hitFlash--;
     if (b.attackCooldown > 0) b.attackCooldown--;
     b.patternCooldown--;
@@ -2449,13 +3120,16 @@ function renderBossArena(shakeX, shakeY) {
     }
   }
 
-  const offsetX = (canvas.width - ARENA_W) / 2 + shakeX;
-  const offsetY = (canvas.height - ARENA_H) / 2 + shakeY;
+  const logicalW = canvas.width / viewScale;
+  const logicalH = canvas.height / viewScale;
+  const offsetX = (logicalW - ARENA_W) / 2 + shakeX;
+  const offsetY = (logicalH - ARENA_H) / 2 + shakeY;
 
   ctx.fillStyle = "#05070d";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
+  ctx.scale(viewScale, viewScale);
   ctx.translate(offsetX, offsetY);
 
   ctx.fillStyle = saveData.hardcoreActive ? "#2a0e18" : b.arenaBg;
@@ -2508,7 +3182,7 @@ function renderBossArena(shakeX, shakeY) {
   });
 
   ctx.fillStyle = "rgba(255,255,255,0.07)";
-  ctx.font = "bold 24px 'Press Start 2P', monospace";
+  ctx.font = "bold 22px 'Press Start 2P', monospace";
   ctx.textAlign = "center";
   ctx.fillText(b.arenaTitle, ARENA_W / 2, 85);
   ctx.textAlign = "left";
@@ -2531,7 +3205,7 @@ function renderFloatingTexts() {
   floatingTexts = floatingTexts.filter(ft => {
     ft.y -= 1;
     ft.life--;
-    ctx.font = "bold 16px 'Press Start 2P', monospace";
+    ctx.font = "bold 15px 'Press Start 2P', monospace";
     ctx.textAlign = "center";
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, ft.x, ft.y);
