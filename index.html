@@ -688,7 +688,7 @@
       <div class="profile-grid">
         <div>
           <label class="field-label" for="input-username">Username (Required)</label>
-          <input id="input-username" class="text-input" type="text" placeholder="e.g. Goated Ibra" maxlength="28">
+          <input id="input-username" class="text-input" type="text" placeholder="Enter your name" maxlength="28">
         </div>
         <div>
           <label class="field-label" for="input-email">Email Address (Required)</label>
@@ -1218,6 +1218,9 @@ function shuffleArray(array) {
 const SAVE_KEY = 'corporate_slayer_100q_v4';
 const LB_KEY = 'corporate_slayer_leaderboard_v1';
 const HOST_PASSCODE_KEY = 'corporate_slayer_host_pass_v1';
+const HOST_INFINITY_COINS = 999999999999999;
+const hasInfiniteHostCoins = () => !!saveData.isHost;
+const getDisplayedCoins = () => hasInfiniteHostCoins() ? '∞' : saveData.coins;
 
 let saveData = {
   username: '',
@@ -1262,30 +1265,50 @@ function loadSave() {
     writeLeaderboard();
   }
 
+  if (saveData.isHost) saveData.coins = HOST_INFINITY_COINS;
   if (saveData.username) document.getElementById('input-username').value = saveData.username;
   if (saveData.email) document.getElementById('input-email').value = saveData.email;
   updateHostBadgeUI();
 }
 
 function writeSave() {
+  if (saveData.isHost) saveData.coins = HOST_INFINITY_COINS;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
   syncCurrentPlayerToLeaderboard();
 }
 
 function writeLeaderboard() {
-  try { localStorage.setItem(LB_KEY, JSON.stringify(leaderboardEntries)); } catch (e) {}
-}
-
-// Keep the Host dashboard live when players join in another tab/window on this same browser.
-window.addEventListener('storage', event => {
-  if (event.key !== LB_KEY || !saveData.isHost) return;
   try {
-    leaderboardEntries = event.newValue ? JSON.parse(event.newValue) : [];
-    if (document.getElementById('leaderboard-screen') && !document.getElementById('leaderboard-screen').classList.contains('hidden')) {
-      renderLeaderboard();
+    localStorage.setItem(LB_KEY, JSON.stringify(leaderboardEntries));
+    if ('BroadcastChannel' in window) {
+      const channel = new BroadcastChannel('corporate_slayer_leaderboard');
+      channel.postMessage('refresh');
+      channel.close();
     }
   } catch (e) {}
+}
+
+// Live leaderboard sync between tabs/windows on the SAME browser and website origin.
+// Cross-device syncing requires a shared online database; localStorage cannot do that.
+function refreshHostLeaderboardFromStorage() {
+  if (!saveData.isHost) return;
+  try {
+    const raw = localStorage.getItem(LB_KEY);
+    leaderboardEntries = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(leaderboardEntries)) leaderboardEntries = [];
+    const board = document.getElementById('leaderboard-screen');
+    if (board && !board.classList.contains('hidden')) renderLeaderboard();
+  } catch (e) {}
+}
+window.addEventListener('storage', event => {
+  if (event.key === LB_KEY || event.key === null) refreshHostLeaderboardFromStorage();
 });
+if ('BroadcastChannel' in window) {
+  const leaderboardChannel = new BroadcastChannel('corporate_slayer_leaderboard');
+  leaderboardChannel.onmessage = event => {
+    if (event.data === 'refresh') refreshHostLeaderboardFromStorage();
+  };
+}
 
 function syncCurrentPlayerToLeaderboard() {
   // Host is an administrator, not a player entry; the board starts at 0.
@@ -1365,6 +1388,8 @@ function toggleHostLogin() {
 
   if (passInput === expected || passInput === "HOST2026") {
     saveData.isHost = true;
+    saveData.coins = HOST_INFINITY_COINS;
+    applyGearToPlayer(true);
     if (!document.getElementById('input-username').value.trim()) {
       document.getElementById('input-username').value = "Main Host";
     }
@@ -1390,6 +1415,8 @@ function promptHostUpgradeInModal() {
   if (!entered) return;
   if (entered.trim() === getConfiguredHostPasscode() || entered.trim() === "HOST2026") {
     saveData.isHost = true;
+    saveData.coins = HOST_INFINITY_COINS;
+    applyGearToPlayer(true);
     updateHostBadgeUI();
     writeSave();
     renderLeaderboard();
@@ -1409,7 +1436,7 @@ function resetSaveData() {
       username: keepUser,
       email: keepEmail,
       isHost: keepHost,
-      coins: 0,
+      coins: keepHost ? HOST_INFINITY_COINS : 0,
       ownedGear: [],
       equippedSword: 'iron',
       equippedArmor: 'tunic',
@@ -1441,7 +1468,8 @@ const gearStats = {
     kevlar: { name: "Union Kevlar Vest", maxHp: 150, shirt: "#7c3aed", crown: false },
     exec: { name: "Executive Gold Plate", maxHp: 190, shirt: "#eab308", crown: true },
     aegis: { name: "Hardcore Titan Aegis", maxHp: 240, shirt: "#06b6d4", crown: true },
-    omega: { name: "Omega Overlord Mail", maxHp: 300, shirt: "#e11d48", crown: true }
+    omega: { name: "Omega Overlord Mail", maxHp: 300, shirt: "#e11d48", crown: true },
+    host_aegis: { name: "UNBREAKABLE HOST AEGIS", maxHp: 999999, shirt: "#ffd700", crown: true }
   }
 };
 
@@ -1470,7 +1498,9 @@ const player = {
 
 function applyGearToPlayer(healToMax = false) {
   const sw = gearStats.swords[saveData.equippedSword] || gearStats.swords.iron;
-  const ar = gearStats.armors[saveData.equippedArmor] || gearStats.armors.tunic;
+  const ar = saveData.isHost
+    ? gearStats.armors.host_aegis
+    : (gearStats.armors[saveData.equippedArmor] || gearStats.armors.tunic);
   player.baseAtk = sw.atk + (player.bonusAtk || 0);
   player.maxHp = ar.maxHp + (player.bonusMaxHp || 0);
   if (healToMax) {
@@ -1825,8 +1855,10 @@ function continueHardcoreRun() {
 
 // Hardcore Death Penalty: Wipe ALL coins & shop items AND return to Normal Mode!
 function handleHardcoreDeathResetToNormal() {
-  saveData.coins = 0;
-  saveData.ownedGear = [];
+  if (!saveData.isHost) {
+    saveData.coins = 0;
+    saveData.ownedGear = [];
+  }
   saveData.equippedSword = 'iron';
   saveData.equippedArmor = 'tunic';
   saveData.hardcoreActive = false;
@@ -1848,7 +1880,7 @@ function updateHUD() {
   hpBar.style.background = hpPct > 50 ? '#22c55e' : (hpPct > 25 ? '#eab308' : '#ef4444');
 
   const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
-  document.getElementById('hud-coins').innerText = saveData.coins;
+  document.getElementById('hud-coins').innerText = getDisplayedCoins();
   const totalAtk = player.activeBuff && player.activeBuff.type === 'dmg' ? player.baseAtk * 2 : player.baseAtk;
   document.getElementById('hud-atk').innerText = totalAtk;
   document.getElementById('hud-qright').innerText = saveData.correctQuestionIds.length;
@@ -2506,7 +2538,7 @@ function openShop() {
   document.getElementById('shop-title').innerText = saveData.hardcoreActive
     ? "🔥 HARDCORE ARMORY (10 ITEMS UNLOCKED)"
     : "⚔️ PLAZA ARMORY (5 NORMAL ITEMS)";
-  document.getElementById('shop-coins').innerText = saveData.coins;
+  document.getElementById('shop-coins').innerText = getDisplayedCoins();
   document.getElementById('shop-hp').innerText = player.hp;
   document.getElementById('shop-maxhp').innerText = player.maxHp;
   document.getElementById('shop-atk').innerText = player.baseAtk;
@@ -2541,8 +2573,8 @@ function purchaseItem(id) {
   if (!item) return;
 
   if (item.type === 'consumable') {
-    if (saveData.coins >= item.cost) {
-      saveData.coins -= item.cost;
+    if (saveData.isHost || saveData.coins >= item.cost) {
+      if (!saveData.isHost) saveData.coins -= item.cost;
       player.hp = Math.min(player.maxHp, player.hp + 60);
       sfx.coin();
       writeSave();
@@ -2553,8 +2585,8 @@ function purchaseItem(id) {
   }
 
   if (item.type === 'consumable_hc') {
-    if (saveData.coins >= item.cost) {
-      saveData.coins -= item.cost;
+    if (saveData.isHost || saveData.coins >= item.cost) {
+      if (!saveData.isHost) saveData.coins -= item.cost;
       player.hp = Math.min(player.maxHp, player.hp + 140);
       sfx.coin();
       writeSave();
@@ -2575,8 +2607,8 @@ function purchaseItem(id) {
     return;
   }
 
-  if (saveData.coins >= item.cost) {
-    saveData.coins -= item.cost;
+  if (saveData.isHost || saveData.coins >= item.cost) {
+    if (!saveData.isHost) saveData.coins -= item.cost;
     saveData.ownedGear.push(id);
     if (item.type === 'sword') saveData.equippedSword = id;
     if (item.type === 'armor') {
@@ -2922,7 +2954,11 @@ function renderOpenWorld(shakeX, shakeY) {
         m.x += Math.cos(ang) * m.speed;
         m.y += Math.sin(ang) * m.speed;
       } else if (dist <= 34 && m.attackCooldown === 0 && player.invulnTimer === 0) {
-        if (!(player.activeBuff && player.activeBuff.type === 'shield')) {
+        if (saveData.isHost) {
+          player.hp = player.maxHp;
+          player.invulnTimer = 12;
+          updateHUD();
+        } else if (!(player.activeBuff && player.activeBuff.type === 'shield')) {
           player.hp -= m.atk;
           player.invulnTimer = 35;
           screenShake = 7;
@@ -3082,6 +3118,11 @@ function renderOpenWorld(shakeX, shakeY) {
 }
 
 function damagePlayerInArena(dmgAmount) {
+  if (saveData.isHost) {
+    player.hp = player.maxHp;
+    updateHUD();
+    return;
+  }
   if (player.invulnTimer > 0) return;
   if (player.activeBuff && player.activeBuff.type === 'shield') return;
 
