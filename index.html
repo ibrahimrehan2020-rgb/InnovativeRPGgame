@@ -1031,6 +1031,19 @@ const WORLD_H = 1900;
 const ARENA_W = 1000;
 const ARENA_H = 680;
 
+// Protected spawn plaza: roaming monsters cannot detect players or enter this circle.
+const SPAWN_AREA = { x: 1300, y: 1020, radius: 320 };
+function isPlayerInsideSpawnArea() {
+  return Math.hypot(player.x - SPAWN_AREA.x, player.y - SPAWN_AREA.y) <= SPAWN_AREA.radius;
+}
+function movePlayerToSpawnArea() {
+  player.x = SPAWN_AREA.x;
+  player.y = SPAWN_AREA.y;
+  player.savedWorldX = SPAWN_AREA.x;
+  player.savedWorldY = SPAWN_AREA.y;
+  player.invulnTimer = Math.max(player.invulnTimer || 0, 90);
+}
+
 // Harder Chapter 1 MCQs — Varied answer lengths so long answers are NOT always right!
 const coreConcepts = [
   {
@@ -1298,6 +1311,7 @@ let saveData = {
   equippedArmor: 'tunic',
   defeatedBossIds: [],
   correctQuestionIds: [],
+  seenQuestionIds: [],
   wrongAnswerCount: 0,
   answerLog: [],
   battleLog: [],
@@ -1506,6 +1520,7 @@ function resetSaveData() {
       equippedArmor: 'tunic',
       defeatedBossIds: [],
       correctQuestionIds: [],
+      seenQuestionIds: [],
       wrongAnswerCount: 0,
       answerLog: [],
       battleLog: [],
@@ -1625,18 +1640,26 @@ let arenaTelegraphs = [];
 let remainingQuestionPool = [];
 
 function getNextUnansweredQuestion() {
-  const unanswered = QUESTION_BANK_100.filter(q => !saveData.correctQuestionIds.includes(q.id));
+  if (!Array.isArray(saveData.seenQuestionIds)) saveData.seenQuestionIds = [];
+
+  const unanswered = QUESTION_BANK_100.filter(
+    q => !saveData.correctQuestionIds.includes(q.id)
+  );
   if (unanswered.length === 0) return null;
-  if (remainingQuestionPool.length === 0) {
-    remainingQuestionPool = shuffleArray(unanswered);
+
+  // Do not repeat a question until every still-unanswered question has been shown once.
+  let unseen = unanswered.filter(q => !saveData.seenQuestionIds.includes(q.id));
+
+  // If the player has seen every remaining question, begin a fresh shuffled review cycle.
+  if (unseen.length === 0) {
+    saveData.seenQuestionIds = saveData.correctQuestionIds.slice();
+    unseen = unanswered.slice();
   }
-  while (remainingQuestionPool.length > 0) {
-    const candidate = remainingQuestionPool.pop();
-    if (!saveData.correctQuestionIds.includes(candidate.id)) {
-      return candidate;
-    }
-  }
-  return unanswered[0];
+
+  const candidate = shuffleArray(unseen)[0];
+  saveData.seenQuestionIds.push(candidate.id);
+  writeSave();
+  return candidate;
 }
 
 function initBosses(forceRespawnForHardcore = false) {
@@ -1921,6 +1944,7 @@ function activateHardcoreModeIfAllBossesSlain() {
 
 function continueHardcoreRun() {
   document.getElementById('win-screen').classList.add('hidden');
+  movePlayerToSpawnArea();
   initBosses(true);
   spawnMinions();
   updateHUD();
@@ -2079,8 +2103,7 @@ function exitArenaToWorld() {
   currentArenaBoss = null;
   arenaProjectiles = [];
   arenaTelegraphs = [];
-  player.x = player.savedWorldX;
-  player.y = player.savedWorldY;
+  movePlayerToSpawnArea();
   updateHUD();
 }
 
@@ -3025,12 +3048,32 @@ function renderOpenWorld(shakeX, shakeY) {
         return;
       }
 
+      // Keep roaming monsters outside the protected spawn plaza.
+      const fromSpawnX = m.x - SPAWN_AREA.x;
+      const fromSpawnY = m.y - SPAWN_AREA.y;
+      const fromSpawnDist = Math.hypot(fromSpawnX, fromSpawnY);
+      const safeBoundary = SPAWN_AREA.radius + 24;
+      if (fromSpawnDist < safeBoundary) {
+        const pushAngle = fromSpawnDist > 0.001 ? Math.atan2(fromSpawnY, fromSpawnX) : Math.random() * Math.PI * 2;
+        m.x = SPAWN_AREA.x + Math.cos(pushAngle) * safeBoundary;
+        m.y = SPAWN_AREA.y + Math.sin(pushAngle) * safeBoundary;
+      }
+
+      // Monsters completely ignore the player while the player is inside the spawn area.
+      if (isPlayerInsideSpawnArea()) return;
+
       const aggroRange = saveData.hardcoreActive ? 420 : 320;
       const dist = Math.hypot(player.x - m.x, player.y - m.y);
       if (dist < aggroRange && dist > 26) {
         const ang = Math.atan2(player.y - m.y, player.x - m.x);
-        m.x += Math.cos(ang) * m.speed;
-        m.y += Math.sin(ang) * m.speed;
+        const nextX = m.x + Math.cos(ang) * m.speed;
+        const nextY = m.y + Math.sin(ang) * m.speed;
+        // Do not let a chasing monster cross into the safe spawn circle.
+        const nextFromSpawn = Math.hypot(nextX - SPAWN_AREA.x, nextY - SPAWN_AREA.y);
+        if (nextFromSpawn >= safeBoundary) {
+          m.x = nextX;
+          m.y = nextY;
+        }
       } else if (dist <= 34 && m.attackCooldown === 0 && player.invulnTimer === 0) {
         if (saveData.isHost) {
           player.hp = player.maxHp;
@@ -3046,13 +3089,11 @@ function renderOpenWorld(shakeX, shakeY) {
           if (player.hp <= 0) {
             if (saveData.hardcoreActive) {
               handleHardcoreDeathResetToNormal();
-              player.x = 1300;
-              player.y = 1020;
+              movePlayerToSpawnArea();
               addFloatingText(player.x, player.y - 45, "HARDCORE DEATH! LOST ALL & BACK TO NORMAL!", "#ff0055");
             } else {
               player.hp = player.maxHp;
-              player.x = 1300;
-              player.y = 1020;
+              movePlayerToSpawnArea();
               addFloatingText(player.x, player.y - 40, "RESPAWNED AT PLAZA!", "#00f3ff");
             }
             updateHUD();
