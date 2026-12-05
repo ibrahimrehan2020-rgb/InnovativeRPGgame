@@ -1451,9 +1451,9 @@ async function toggleHostLogin() {
     return;
   }
 
-  const email = prompt("Enter your Host Outlook email:");
-  if (!email) return;
-  const password = prompt("Enter your Host account password (never share it in chat):");
+  // The Host email is built into the game; players only see the password prompt.
+  const email = "muhammad.shaukat@utas.edu.om";
+  const password = prompt("👑 HOST / MAIN LOGIN\nEnter Host password:");
   if (!password) return;
 
   try {
