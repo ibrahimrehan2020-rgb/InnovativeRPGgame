@@ -164,6 +164,39 @@
     transform: translateY(-2px);
   }
 
+  .dots-btn {
+    background: #19243b;
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1;
+    transition: 0.15s;
+  }
+  .dots-btn:hover {
+    background: var(--cyan);
+    color: #070a12;
+  }
+
+  #boss-info-popup {
+    position: fixed;
+    top: 66px;
+    right: 14px;
+    width: 340px;
+    max-width: calc(100vw - 28px);
+    background: var(--panel-bg);
+    border: 2px solid var(--cyan);
+    border-radius: 10px;
+    padding: 14px 16px;
+    z-index: 26;
+    text-align: left;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+  }
+
   /* Cinematic Cutscene & Dialogue Box */
   #cutscene-bars {
     position: fixed;
@@ -486,11 +519,20 @@
       <span id="hud-buff" style="color:var(--green); font-size:0.82rem;"></span>
     </div>
     <div class="hud-group">
-      <span class="pixel-font" id="hud-region" style="color:var(--cyan); font-size:0.6rem;">OPEN WORLD</span>
+      <button class="dots-btn" id="boss-dots-btn" title="Next Boss & Arena Info" onclick="toggleBossInfoPopup()">⋮</button>
       <button class="btn" id="sound-toggle-btn" style="padding:6px 10px; margin:0; font-size:0.58rem; border-color:var(--cyan);" onclick="toggleSound()">🔊 SFX ON</button>
       <button class="btn" style="padding:6px 10px; margin:0; font-size:0.58rem; border-color:var(--gold);" onclick="openLogBook()">📖 LOG BOOK</button>
       <button class="btn" style="padding:6px 10px; margin:0; font-size:0.55rem; border-color:#64748b;" onclick="resetSaveData()">RESET</button>
     </div>
+  </div>
+
+  <!-- Next Boss & Status Pop-Up Menu -->
+  <div id="boss-info-popup" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="pixel-font" style="color:var(--gold); font-size:0.65rem;">BOSS &amp; QUEST INTEL</span>
+      <button class="btn" style="padding:4px 8px; margin:0; font-size:0.52rem; border-color:#64748b;" onclick="closeBossInfoPopup()">✕</button>
+    </div>
+    <div id="boss-popup-body" style="font-size:0.98rem; line-height:1.45; color:#e2e8f0;"></div>
   </div>
 
   <!-- Fullscreen Canvas -->
@@ -1210,11 +1252,58 @@ function updateHUD() {
   document.getElementById('hud-mode-tag').innerText = saveData.hardcoreActive ? "🔥 HARDCORE MODE" : "";
   document.getElementById('hud-buff').innerText = player.activeBuff ? `⚡ ${player.activeBuff.name} (${Math.ceil(player.buffTimer/60)}s)` : '';
 
+  renderBossInfoPopup();
+}
+
+let bossInfoOpen = false;
+
+function toggleBossInfoPopup() {
+  bossInfoOpen = !bossInfoOpen;
+  renderBossInfoPopup();
+  document.getElementById('boss-info-popup').classList.toggle('hidden', !bossInfoOpen);
+}
+
+function closeBossInfoPopup() {
+  bossInfoOpen = false;
+  document.getElementById('boss-info-popup').classList.add('hidden');
+}
+
+function renderBossInfoPopup() {
+  const body = document.getElementById('boss-popup-body');
+  if (!body) return;
+
+  const modeLabel = saveData.hardcoreActive
+    ? `<span style="color:#ff4d79; font-weight:800;">HARDCORE MODE</span>`
+    : `<span style="color:var(--green); font-weight:800;">NORMAL MODE</span>`;
+
   if (gameMode === 'arena' && currentArenaBoss) {
-    document.getElementById('hud-region').innerText = `🏟️ ${currentArenaBoss.arenaTitle}`;
+    const b = currentArenaBoss;
+    body.innerHTML = `
+      <div><b>Location:</b> 🏟️ ${b.arenaTitle}</div>
+      <div><b>Current Boss:</b> <span style="color:var(--pink);">${b.name}</span> (#${b.rank}/5)</div>
+      <div><b>Boss HP / ATK:</b> ❤️ ${Math.max(0, b.hp)}/${b.maxHp} &nbsp;|&nbsp; ⚔️ ${b.atk}</div>
+      <div><b>Attack Style:</b> ${b.attackPattern.toUpperCase()}</div>
+      <div><b>Difficulty:</b> ${modeLabel}</div>
+    `;
+    return;
+  }
+
+  const activeB = getCurrentWeakestActiveBoss();
+  if (activeB) {
+    body.innerHTML = `
+      <div><b>Location:</b> 🌍 Open World</div>
+      <div><b>Next Boss:</b> <span style="color:var(--gold);">${activeB.name}</span> (#${activeB.rank}/5)</div>
+      <div><b>Arena:</b> ${activeB.arenaTitle}</div>
+      <div><b>Boss Stats:</b> ❤️ ${activeB.maxHp} HP &nbsp;|&nbsp; ⚔️ ${activeB.atk} ATK</div>
+      <div><b>Difficulty:</b> ${modeLabel}</div>
+      <div style="margin-top:6px; font-size:0.86rem; color:#94a3b8;">Follow the glowing portal ring in the world to enter this arena.</div>
+    `;
   } else {
-    const activeB = getCurrentWeakestActiveBoss();
-    document.getElementById('hud-region').innerText = activeB ? `NEXT: ${activeB.name.split(' (')[0]}` : "HARDCORE READY";
+    body.innerHTML = `
+      <div><b>Location:</b> 🌍 Open World</div>
+      <div><b>Status:</b> All 5 bosses cleared!</div>
+      <div><b>Difficulty:</b> ${modeLabel}</div>
+    `;
   }
 }
 
