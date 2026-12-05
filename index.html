@@ -834,7 +834,74 @@
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
+const CS_HOST_UID = 'i5CH7uZpwneQjavQME0GEeB5oxF2';
+const csFirebaseConfig = {
+  apiKey: 'AIzaSyBmru8auNZQA5aWyuZMWARB4C3rSR-LOnA',
+  authDomain: 'corproate-slayer.firebaseapp.com',
+  databaseURL: 'https://corproate-slayer-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'corproate-slayer',
+  storageBucket: 'corproate-slayer.firebasestorage.app',
+  messagingSenderId: '445211690756',
+  appId: '1:445211690756:web:8b93b3ae79f51731637251',
+  measurementId: 'G-TC4JFXEN77'
+};
+firebase.initializeApp(csFirebaseConfig);
+const csAuth = firebase.auth();
+const csDb = firebase.database();
+const csAuthReady = csAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err => console.warn('Auth persistence:', err));
+let csLeaderboardListener = null;
+
+async function ensurePlayerFirebaseAuth() {
+  await csAuthReady;
+  if (!csAuth.currentUser) await csAuth.signInAnonymously();
+  return csAuth.currentUser;
+}
+
+function startHostLeaderboardSync() {
+  if (csLeaderboardListener) csLeaderboardListener.off();
+  csLeaderboardListener = csDb.ref('players');
+  csLeaderboardListener.on('value', snapshot => {
+    leaderboardEntries = [];
+    snapshot.forEach(child => {
+      const value = child.val() || {};
+      leaderboardEntries.push({ ...value, id: child.key, isHost: false });
+    });
+    const board = document.getElementById('leaderboard-screen');
+    if (saveData.isHost && board && !board.classList.contains('hidden')) renderLeaderboard();
+    const count = document.getElementById('lb-player-count');
+    if (count && saveData.isHost) count.innerText = `${leaderboardEntries.length} PLAYER${leaderboardEntries.length === 1 ? '' : 'S'} JOINED`;
+  }, error => {
+    console.error('Leaderboard read failed:', error);
+    const errEl = document.getElementById('profile-error');
+    if (errEl) errEl.innerText = 'Could not load the online leaderboard: ' + error.message;
+  });
+}
+
+csAuth.onAuthStateChanged(user => {
+  if (user && user.uid === CS_HOST_UID) {
+    saveData.isHost = true;
+    saveData.coins = HOST_INFINITY_COINS;
+    if (!saveData.username) saveData.username = 'Main Host';
+    if (user.email) saveData.email = user.email;
+    applyGearToPlayer(true);
+    updateHostBadgeUI();
+    writeSave();
+    startHostLeaderboardSync();
+  } else {
+    if (csLeaderboardListener) { csLeaderboardListener.off(); csLeaderboardListener = null; }
+    if (saveData.isHost) {
+      saveData.isHost = false;
+      if (saveData.coins >= HOST_INFINITY_COINS) saveData.coins = 0;
+      updateHostBadgeUI();
+      writeSave();
+    }
+  }
+});
+
 // QR code for the published game, with a visible fallback if the QR library CDN fails.
 window.addEventListener('load', () => {
   const qrBox = document.getElementById('qrcode');
@@ -1217,7 +1284,6 @@ function shuffleArray(array) {
 // Persistent Save Data & Leaderboard + Host Account System
 const SAVE_KEY = 'corporate_slayer_100q_v4';
 const LB_KEY = 'corporate_slayer_leaderboard_v1';
-const HOST_PASSCODE_KEY = 'corporate_slayer_host_pass_v1';
 const HOST_INFINITY_COINS = 999999999999999;
 const hasInfiniteHostCoins = () => !!saveData.isHost;
 const getDisplayedCoins = () => hasInfiniteHostCoins() ? '∞' : saveData.coins;
@@ -1265,7 +1331,8 @@ function loadSave() {
     writeLeaderboard();
   }
 
-  if (saveData.isHost) saveData.coins = HOST_INFINITY_COINS;
+  saveData.isHost = false; // Host status must come from Firebase Authentication.
+  if (saveData.coins >= HOST_INFINITY_COINS) saveData.coins = 0;
   if (saveData.username) document.getElementById('input-username').value = saveData.username;
   if (saveData.email) document.getElementById('input-email').value = saveData.email;
   updateHostBadgeUI();
@@ -1311,33 +1378,32 @@ if ('BroadcastChannel' in window) {
 }
 
 function syncCurrentPlayerToLeaderboard() {
-  // Host is an administrator, not a player entry; the board starts at 0.
   if (saveData.isHost || !saveData.username || !saveData.email) return;
+  const user = csAuth.currentUser;
+  if (!user || !user.isAnonymous) return;
+
   const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
   const record = {
-    id: "player_" + saveData.email.trim().toLowerCase(),
-    username: saveData.username.trim(),
-    email: saveData.email.trim(),
-    isHost: !!saveData.isHost,
+    username: saveData.username.trim().slice(0, 28),
+    email: saveData.email.trim().slice(0, 60),
+    isHost: false,
     rightCount: saveData.correctQuestionIds.length,
     wrongCount: wrongCount,
     bosses: bosses ? bosses.filter(b => b.defeated).length : saveData.defeatedBossIds.length,
     coins: saveData.coins,
     mode: saveData.hardcoreActive ? "HARDCORE" : "NORMAL",
-    updatedAt: new Date().toLocaleTimeString()
+    updatedAt: new Date().toISOString()
   };
 
-  const idx = leaderboardEntries.findIndex(e => e.id === record.id || e.email.toLowerCase() === record.email.toLowerCase());
-  if (idx >= 0) {
-    leaderboardEntries[idx] = record;
-  } else {
-    leaderboardEntries.push(record);
-  }
-  writeLeaderboard();
-}
+  csDb.ref('players/' + user.uid).set(record).catch(error => {
+    console.error('Player leaderboard update failed:', error);
+  });
 
-function getConfiguredHostPasscode() {
-  return localStorage.getItem(HOST_PASSCODE_KEY) || "HOST2026";
+  record.id = user.uid;
+  const idx = leaderboardEntries.findIndex(e => e.id === record.id);
+  if (idx >= 0) leaderboardEntries[idx] = record;
+  else leaderboardEntries.push(record);
+  writeLeaderboard();
 }
 
 function updateHostBadgeUI() {
@@ -1366,43 +1432,53 @@ function updateHostBadgeUI() {
   }
 }
 
-function toggleHostLogin() {
+async function toggleHostLogin() {
   const errEl = document.getElementById('profile-error');
-  const passInput = document.getElementById('input-host-passcode').value.trim();
-  const expected = getConfiguredHostPasscode();
 
-  if (saveData.isHost) {
-    saveData.isHost = false;
-    updateHostBadgeUI();
-    writeSave();
-    errEl.style.color = "#94a3b8";
-    errEl.innerText = "Switched back to standard Player Account.";
+  if (saveData.isHost && csAuth.currentUser && csAuth.currentUser.uid === CS_HOST_UID) {
+    try {
+      await csAuth.signOut();
+      saveData.isHost = false;
+      if (saveData.coins >= HOST_INFINITY_COINS) saveData.coins = 0;
+      updateHostBadgeUI();
+      writeSave();
+      errEl.style.color = "#94a3b8";
+      errEl.innerText = "Signed out of Host account.";
+    } catch (error) {
+      errEl.style.color = "#ff4d79";
+      errEl.innerText = "Sign-out failed: " + error.message;
+    }
     return;
   }
 
-  if (!passInput) {
-    errEl.style.color = "#ff4d79";
-    errEl.innerText = "Enter the Host / Main Account passcode.";
-    return;
-  }
+  const email = prompt("Enter your Host Outlook email:");
+  if (!email) return;
+  const password = prompt("Enter your Host account password (never share it in chat):");
+  if (!password) return;
 
-  if (passInput === expected || passInput === "HOST2026") {
+  try {
+    await csAuthReady;
+    const credential = await csAuth.signInWithEmailAndPassword(email.trim(), password);
+    if (credential.user.uid !== CS_HOST_UID) {
+      await csAuth.signOut();
+      throw new Error("This account is not the registered Host account.");
+    }
+
     saveData.isHost = true;
     saveData.coins = HOST_INFINITY_COINS;
+    saveData.username = "Main Host";
+    saveData.email = credential.user.email || email.trim();
+    document.getElementById('input-username').value = saveData.username;
+    document.getElementById('input-email').value = saveData.email;
     applyGearToPlayer(true);
-    if (!document.getElementById('input-username').value.trim()) {
-      document.getElementById('input-username').value = "Main Host";
-    }
-    if (!document.getElementById('input-email').value.trim()) {
-      document.getElementById('input-email').value = "host@corporateslayer.local";
-    }
     updateHostBadgeUI();
     writeSave();
+    startHostLeaderboardSync();
     errEl.style.color = "#00ff66";
-    errEl.innerText = "👑 Host / Main Account verified!";
-  } else {
+    errEl.innerText = "Host account authenticated successfully!";
+  } catch (error) {
     errEl.style.color = "#ff4d79";
-    errEl.innerText = "Incorrect Host passcode.";
+    errEl.innerText = "Host login failed: " + error.message;
   }
 }
 
@@ -1411,19 +1487,7 @@ function promptHostUpgradeInModal() {
     alert("You are already signed in as Host / Main Account.");
     return;
   }
-  const entered = prompt("Enter Host / Main Account passcode:");
-  if (!entered) return;
-  if (entered.trim() === getConfiguredHostPasscode() || entered.trim() === "HOST2026") {
-    saveData.isHost = true;
-    saveData.coins = HOST_INFINITY_COINS;
-    applyGearToPlayer(true);
-    updateHostBadgeUI();
-    writeSave();
-    renderLeaderboard();
-    alert("👑 Host / Main Account access unlocked!");
-  } else {
-    alert("Invalid Host passcode.");
-  }
+  toggleHostLogin();
 }
 
 function resetSaveData() {
@@ -1797,7 +1861,7 @@ document.getElementById('btn-talk').addEventListener('touchstart', e => {
   if (gameStarted && !inBattleMCQ && !inShop && !inLogBook && !inLeaderboard) handleInteract();
 });
 
-function enterWorld() {
+async function enterWorld() {
   const uInput = document.getElementById('input-username').value.trim();
   const eInput = document.getElementById('input-email').value.trim();
   const errEl = document.getElementById('profile-error');
@@ -1805,6 +1869,15 @@ function enterWorld() {
   if (!uInput || !eInput || !eInput.includes('@')) {
     errEl.style.color = "#ff4d79";
     errEl.innerText = "Please enter both a valid Username and Email to join the Leaderboard.";
+    return;
+  }
+
+  try {
+    await csAuthReady;
+    if (!saveData.isHost) await ensurePlayerFirebaseAuth();
+  } catch (error) {
+    errEl.style.color = "#ff4d79";
+    errEl.innerText = "Could not connect to Firebase. Check your internet and try again: " + error.message;
     return;
   }
 
@@ -2379,12 +2452,17 @@ function exportLeaderboardJSON() {
   URL.revokeObjectURL(url);
 }
 
-function hostResetLeaderboard() {
-  if (!saveData.isHost) return;
-  if (confirm("Host Action: Clear the leaderboard and return the player count to zero?")) {
-    leaderboardEntries = [];
-    writeLeaderboard();
-    renderLeaderboard();
+async function hostResetLeaderboard() {
+  if (!saveData.isHost || !csAuth.currentUser || csAuth.currentUser.uid !== CS_HOST_UID) return;
+  if (confirm("Host Action: Clear the online leaderboard for everyone?")) {
+    try {
+      await csDb.ref('players').remove();
+      leaderboardEntries = [];
+      writeLeaderboard();
+      renderLeaderboard();
+    } catch (error) {
+      alert("Could not reset the online leaderboard: " + error.message);
+    }
   }
 }
 
