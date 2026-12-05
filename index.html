@@ -20,8 +20,9 @@
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 
   html, body {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
     overflow: hidden;
     background-color: var(--bg-dark);
     color: #fff;
@@ -31,8 +32,9 @@
   #game-container {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
     background: #132620;
   }
 
@@ -40,6 +42,8 @@
     display: block;
     width: 100%;
     height: 100%;
+    image-rendering: auto;
+    touch-action: none;
   }
 
   .pixel-font { font-family: 'Press Start 2P', monospace; }
@@ -574,6 +578,35 @@
     #mobile-controls { opacity: 0.35; }
     #mobile-controls:hover { opacity: 1; }
   }
+
+  @media (max-width: 700px) {
+    .overlay { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); justify-content: flex-start; }
+    #menu-screen { justify-content: center; }
+    h1 { font-size: clamp(0.72rem, 4vw, 1.1rem); }
+    .subtitle { font-size: 0.88rem; }
+    .profile-box { padding: 10px; margin-bottom: 9px; }
+    .profile-grid { grid-template-columns: 1fr; gap: 7px; }
+    .menu-row { gap: 10px; margin-bottom: 8px; }
+    .qr-card { padding: 7px; }
+    .qr-card img, #qrcode canvas, #qrcode img { width: 124px !important; height: 124px !important; }
+    .btn { font-size: 0.5rem; padding: 8px 9px; }
+    #hud { top: max(5px, env(safe-area-inset-top)); left: 5px; right: 5px; gap: 4px; }
+    .hud-group { padding: 5px 6px; gap: 5px; font-size: 0.72rem; }
+    .bar-wrap { width: 64px; }
+    #joystick-zone { left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: 104px; height: 104px; }
+    #joystick-knob { top: 30px; left: 30px; width: 40px; height: 40px; }
+    .action-cluster { right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); gap: 7px; }
+    #btn-attack { width: 62px; height: 62px; }
+    #btn-dash, #btn-talk { width: 48px; height: 48px; }
+    .modal-card, .shop-card { max-height: 92dvh; padding: 12px; }
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    #menu-screen { justify-content: flex-start; }
+    #menu-screen .profile-box { max-width: 620px; }
+    #menu-screen .menu-row { flex-wrap: nowrap; }
+    #menu-screen .subtitle { margin-bottom: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -597,7 +630,7 @@
     </div>
     <div class="hud-group">
       <button class="dots-btn" id="boss-dots-btn" title="Next Boss & Arena Info" onclick="toggleBossInfoPopup()">⋮</button>
-      <button class="btn" style="padding:6px 9px; margin:0; font-size:0.54rem; border-color:var(--gold);" onclick="openLeaderboard()">🏆 BOARD</button>
+      <button class="btn" style="padding:6px 9px; margin:0; font-size:0.54rem; border-color:var(--gold);" id="hud-board-btn" onclick="openLeaderboard()">🏆 BOARD</button>
       <button class="btn" id="sound-toggle-btn" style="padding:6px 9px; margin:0; font-size:0.54rem; border-color:var(--cyan);" onclick="toggleSound()">🔊 SFX</button>
       <button class="btn" style="padding:6px 9px; margin:0; font-size:0.54rem; border-color:var(--green);" onclick="openLogBook()">📖 LOG</button>
       <button class="btn" style="padding:6px 9px; margin:0; font-size:0.52rem; border-color:#64748b;" onclick="resetSaveData()">RESET</button>
@@ -612,7 +645,7 @@
     </div>
     <div id="boss-popup-body" style="font-size:0.96rem; line-height:1.45; color:#e2e8f0;"></div>
     <div style="margin-top:10px;">
-      <button class="btn" style="padding:6px 10px; margin:0; font-size:0.52rem; border-color:var(--gold);" onclick="closeBossInfoPopup(); openLeaderboard();">🏆 VIEW LEADERBOARD</button>
+      <button class="btn" style="padding:6px 10px; margin:0; font-size:0.52rem; border-color:var(--gold);" id="boss-board-btn" onclick="closeBossInfoPopup(); openLeaderboard();">🏆 VIEW LEADERBOARD</button>
     </div>
   </div>
 
@@ -667,9 +700,6 @@
         <button class="btn" style="padding:7px 10px; font-size:0.52rem; border-color:var(--gold);" onclick="toggleHostLogin()">👑 HOST / MAIN LOGIN</button>
         <span id="profile-error" style="color:#ff4d79; font-size:0.88rem; font-weight:700;"></span>
       </div>
-      <div style="margin-top:6px; font-size:0.82rem; color:#94a3b8;">
-        Tip: Default Host / Main Account passcode is <b>HOST2026</b> (you can also enter your own passcode to claim Host status).
-      </div>
     </div>
 
     <div class="menu-row">
@@ -679,7 +709,7 @@
       </div>
       <div style="max-width: 470px; text-align: left; line-height: 1.4; font-size: 0.92rem;">
         <p style="margin-bottom: 6px;">
-          🏆 <b>Leaderboard &amp; Stand:</b> Walk to the <b>Leaderboard Stand</b> in the Plaza and press <b>SLASH / Space / E / TALK</b> (or click <b>BOARD</b>) to compare most right answers, most wrong answers, accuracy, and bosses.<br>
+          🏆 <b>Leaderboard:</b> The live player leaderboard is private to the Host / Main Account.<br>
           🔥 <b>Hardcore Mode:</b> Beat all 5 bosses to enter Hardcore automatically. Keep your stuff on entry, but dying in Hardcore wipes coins &amp; shop items and puts you back in <b>Normal Mode</b>.<br>
           🧠 <b>Tricky MCQs:</b> Answer lengths vary—long answers are not automatically right!
         </p>
@@ -710,10 +740,12 @@
   <div id="leaderboard-screen" class="overlay hidden">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 class="pixel-font" style="color:var(--gold); font-size:0.85rem;">🏆 PLAYER LEADERBOARD</h2>
+        <div>
+          <h2 class="pixel-font" style="color:var(--gold); font-size:0.85rem; margin:0 0 5px;">🏆 HOST PLAYER LEADERBOARD</h2>
+          <div id="lb-player-count" style="color:var(--cyan); font-size:0.78rem; font-weight:800;">0 PLAYERS JOINED</div>
+        </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <span id="lb-host-indicator" class="badge-host">PLAYER VIEW</span>
-          <button class="btn" style="font-size:0.52rem; padding:6px 9px; border-color:var(--cyan);" onclick="promptHostUpgradeInModal()">👑 HOST ACCESS</button>
+          <span id="lb-host-indicator" class="badge-host">HOST ONLY</span>
         </div>
       </div>
 
@@ -803,16 +835,30 @@
 </div>
 
 <script>
-// Live QR Code pointing to GitHub Pages link
+// QR code for the published game, with a visible fallback if the QR library CDN fails.
 window.addEventListener('load', () => {
-  new QRCode(document.getElementById("qrcode"), {
-    text: "https://ibrahimrehan2020-rgb.github.io/InnovativeRPGgame/",
-    width: 108,
-    height: 108,
-    colorDark: "#070a12",
-    colorLight: "#ffffff",
-    correctLevel: QRCode.CorrectLevel.M
-  });
+  const qrBox = document.getElementById('qrcode');
+  const gameUrl = 'https://ibrahimrehan2020-rgb.github.io/InnovativeRPGgame/';
+  if (!qrBox) return;
+  qrBox.innerHTML = '';
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(qrBox, {
+      text: gameUrl,
+      width: 144,
+      height: 144,
+      colorDark: '#070a12',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } else {
+    const img = document.createElement('img');
+    img.width = 144;
+    img.height = 144;
+    img.alt = 'QR code to play Corporate Slayer';
+    img.referrerPolicy = 'no-referrer';
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=144x144&data=' + encodeURIComponent(gameUrl);
+    qrBox.appendChild(img);
+  }
 });
 
 // Synthesized Web Audio SFX (Zero External Files)
@@ -882,24 +928,35 @@ function toggleSound() {
   if (soundEnabled) sfx.coin();
 }
 
-// Canvas Setup + Responsive Mobile Zoom Fix
+// High-DPI responsive canvas. Keep game coordinates in CSS pixels while
+// rendering at the device's real pixel density for crisp phone graphics.
 const canvas = document.getElementById('worldCanvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });
 let viewScale = 1;
+let canvasCssWidth = window.innerWidth;
+let canvasCssHeight = window.innerHeight;
+let canvasDpr = 1;
 
 function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  // On smaller/mobile screens, zoom out slightly so characters & arenas aren't awkwardly huge
-  if (window.innerWidth < 600) {
-    viewScale = 0.72;
-  } else if (window.innerWidth < 900) {
-    viewScale = 0.85;
-  } else {
-    viewScale = 1.0;
-  }
+  const vv = window.visualViewport;
+  canvasCssWidth = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+  canvasCssHeight = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
+  canvasDpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+  canvas.style.width = canvasCssWidth + 'px';
+  canvas.style.height = canvasCssHeight + 'px';
+  canvas.width = Math.round(canvasCssWidth * canvasDpr);
+  canvas.height = Math.round(canvasCssHeight * canvasDpr);
+  // All existing game drawing remains in CSS-pixel coordinates.
+  ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+
+  // Fit the 1000x680 battle arena to the available viewport without stretching.
+  // Portrait phones naturally get a smaller, correctly proportioned camera view.
+  const fitScale = Math.min(canvasCssWidth / 1000, canvasCssHeight / 680, 1);
+  viewScale = Math.max(0.42, fitScale);
 }
-window.addEventListener('resize', resize);
+window.addEventListener('resize', resize, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resize, { passive: true });
 resize();
 
 const WORLD_W = 2600;
@@ -1179,12 +1236,7 @@ let saveData = {
   hardcoreCycle: 0
 };
 
-const DEFAULT_SEED_LEADERBOARD = [
-  { id: "seed_1", username: "Host Commander", email: "host@corporateslayer.local", isHost: true, rightCount: 38, wrongCount: 4, bosses: 5, coins: 620, mode: "HARDCORE", updatedAt: "Host Account" },
-  { id: "seed_2", username: "Amina Al-Harthi", email: "amina.h@example.com", isHost: false, rightCount: 24, wrongCount: 6, bosses: 3, coins: 340, mode: "NORMAL", updatedAt: "Today" },
-  { id: "seed_3", username: "Tariq Mansoor", email: "tariq.m@example.com", isHost: false, rightCount: 15, wrongCount: 11, bosses: 2, coins: 210, mode: "NORMAL", updatedAt: "Today" },
-  { id: "seed_4", username: "Noor Salim", email: "noor.s@example.com", isHost: false, rightCount: 9, wrongCount: 14, bosses: 1, coins: 120, mode: "NORMAL", updatedAt: "Today" }
-];
+const DEFAULT_SEED_LEADERBOARD = [];
 
 let leaderboardEntries = [];
 
@@ -1198,12 +1250,16 @@ function loadSave() {
     const rawLb = localStorage.getItem(LB_KEY);
     if (rawLb) {
       leaderboardEntries = JSON.parse(rawLb);
+      // Remove the old demo/seed players so every new board starts at zero.
+      leaderboardEntries = leaderboardEntries.filter(entry => !String(entry.id || '').startsWith('seed_') && !entry.isHost);
+      writeLeaderboard();
     } else {
-      leaderboardEntries = DEFAULT_SEED_LEADERBOARD.slice();
+      leaderboardEntries = [];
       writeLeaderboard();
     }
   } catch (e) {
-    leaderboardEntries = DEFAULT_SEED_LEADERBOARD.slice();
+    leaderboardEntries = [];
+    writeLeaderboard();
   }
 
   if (saveData.username) document.getElementById('input-username').value = saveData.username;
@@ -1220,8 +1276,20 @@ function writeLeaderboard() {
   try { localStorage.setItem(LB_KEY, JSON.stringify(leaderboardEntries)); } catch (e) {}
 }
 
+// Keep the Host dashboard live when players join in another tab/window on this same browser.
+window.addEventListener('storage', event => {
+  if (event.key !== LB_KEY || !saveData.isHost) return;
+  try {
+    leaderboardEntries = event.newValue ? JSON.parse(event.newValue) : [];
+    if (document.getElementById('leaderboard-screen') && !document.getElementById('leaderboard-screen').classList.contains('hidden')) {
+      renderLeaderboard();
+    }
+  } catch (e) {}
+});
+
 function syncCurrentPlayerToLeaderboard() {
-  if (!saveData.username || !saveData.email) return;
+  // Host is an administrator, not a player entry; the board starts at 0.
+  if (saveData.isHost || !saveData.username || !saveData.email) return;
   const wrongCount = saveData.answerLog.filter(x => !x.isCorrect).length;
   const record = {
     id: "player_" + saveData.email.trim().toLowerCase(),
@@ -1253,14 +1321,25 @@ function updateHostBadgeUI() {
   const badge = document.getElementById('host-status-badge');
   const lbInd = document.getElementById('lb-host-indicator');
   const clearBtn = document.getElementById('host-clear-btn');
+  const boardBtn = document.getElementById('hud-board-btn');
+  const bossBoardBtn = document.getElementById('boss-board-btn');
+  const hostActions = document.getElementById('lb-host-actions');
   if (saveData.isHost) {
     if (badge) { badge.innerText = "👑 HOST / MAIN ACCOUNT"; badge.style.background = "rgba(255,215,0,0.28)"; }
-    if (lbInd) { lbInd.innerText = "👑 HOST / MAIN ACCOUNT"; }
-    if (clearBtn) { clearBtn.classList.remove("hidden"); }
+    if (lbInd) lbInd.innerText = "👑 HOST / MAIN ACCOUNT";
+    if (clearBtn) clearBtn.classList.remove("hidden");
+    if (boardBtn) boardBtn.classList.remove("hidden");
+    if (bossBoardBtn) bossBoardBtn.classList.remove("hidden");
+    if (hostActions) hostActions.classList.remove("hidden");
   } else {
     if (badge) { badge.innerText = "PLAYER ACCOUNT"; badge.style.background = "rgba(255,215,0,0.14)"; }
-    if (lbInd) { lbInd.innerText = "PLAYER VIEW"; }
-    if (clearBtn) { clearBtn.classList.add("hidden"); }
+    if (lbInd) lbInd.innerText = "HOST ONLY";
+    if (clearBtn) clearBtn.classList.add("hidden");
+    if (boardBtn) boardBtn.classList.add("hidden");
+    if (bossBoardBtn) bossBoardBtn.classList.add("hidden");
+    if (hostActions) hostActions.classList.add("hidden");
+    const board = document.getElementById('leaderboard-screen');
+    if (board) board.classList.add('hidden');
   }
 }
 
@@ -1280,7 +1359,7 @@ function toggleHostLogin() {
 
   if (!passInput) {
     errEl.style.color = "#ff4d79";
-    errEl.innerText = "Enter the Host passcode (default: HOST2026).";
+    errEl.innerText = "Enter the Host / Main Account passcode.";
     return;
   }
 
@@ -1307,7 +1386,7 @@ function promptHostUpgradeInModal() {
     alert("You are already signed in as Host / Main Account.");
     return;
   }
-  const entered = prompt("Enter Host / Main Account passcode (default: HOST2026):");
+  const entered = prompt("Enter Host / Main Account passcode:");
   if (!entered) return;
   if (entered.trim() === getConfiguredHostPasscode() || entered.trim() === "HOST2026") {
     saveData.isHost = true;
@@ -2176,6 +2255,7 @@ function handleMCQChoice(choiceObj, btn) {
 let leaderboardSortBy = 'right';
 
 function openLeaderboard() {
+  if (!saveData.isHost) return;
   syncCurrentPlayerToLeaderboard();
   updateHostBadgeUI();
   inLeaderboard = true;
@@ -2198,6 +2278,7 @@ function setLeaderboardSort(mode) {
 }
 
 function renderLeaderboard() {
+  if (!saveData.isHost) return;
   const container = document.getElementById('leaderboard-content');
   const rows = leaderboardEntries.slice().sort((a, b) => {
     const accA = (a.rightCount + a.wrongCount) > 0 ? (a.rightCount / (a.rightCount + a.wrongCount)) : 0;
@@ -2208,8 +2289,10 @@ function renderLeaderboard() {
     return b.rightCount - a.rightCount || a.wrongCount - b.wrongCount;
   });
 
+  const countEl = document.getElementById('lb-player-count');
+  if (countEl) countEl.innerText = `${rows.length} PLAYER${rows.length === 1 ? '' : 'S'} JOINED`;
   if (rows.length === 0) {
-    container.innerHTML = `<p style="color:#94a3b8;">No leaderboard entries yet.</p>`;
+    container.innerHTML = `<p style="color:#94a3b8;">No players have joined yet. Waiting for the first player...</p>`;
     return;
   }
 
@@ -2266,9 +2349,8 @@ function exportLeaderboardJSON() {
 
 function hostResetLeaderboard() {
   if (!saveData.isHost) return;
-  if (confirm("Host Action: Reset leaderboard back to default entries and your current account?")) {
-    leaderboardEntries = DEFAULT_SEED_LEADERBOARD.slice();
-    syncCurrentPlayerToLeaderboard();
+  if (confirm("Host Action: Clear the leaderboard and return the player count to zero?")) {
+    leaderboardEntries = [];
     writeLeaderboard();
     renderLeaderboard();
   }
@@ -2389,8 +2471,7 @@ function buildStudySummaryText() {
     "--- RECENT BATTLES LOG ---",
     ...saveData.battleLog.slice(0, 20).map(b => `${b.bossName} (${b.arenaTitle}) -> ${b.outcome} (+${b.coinsEarned} coins)`)
   ];
-  return lines.join("
-");
+  return lines.join("\n");
 }
 
 function copyStudySummary() {
@@ -2807,7 +2888,7 @@ function loop() {
     screenShake--;
   }
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, canvasCssWidth, canvasCssHeight);
 
   if (gameMode === 'openworld') {
     renderOpenWorld(shakeX, shakeY);
@@ -2886,8 +2967,8 @@ function renderOpenWorld(shakeX, shakeY) {
     });
   }
 
-  const logicalW = canvas.width / viewScale;
-  const logicalH = canvas.height / viewScale;
+  const logicalW = canvasCssWidth / viewScale;
+  const logicalH = canvasCssHeight / viewScale;
   const camX = Math.max(0, Math.min(WORLD_W - logicalW, player.x - logicalW / 2)) + shakeX;
   const camY = Math.max(0, Math.min(WORLD_H - logicalH, player.y - logicalH / 2)) + shakeY;
 
@@ -3120,13 +3201,13 @@ function renderBossArena(shakeX, shakeY) {
     }
   }
 
-  const logicalW = canvas.width / viewScale;
-  const logicalH = canvas.height / viewScale;
+  const logicalW = canvasCssWidth / viewScale;
+  const logicalH = canvasCssHeight / viewScale;
   const offsetX = (logicalW - ARENA_W) / 2 + shakeX;
   const offsetY = (logicalH - ARENA_H) / 2 + shakeY;
 
   ctx.fillStyle = "#05070d";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, canvasCssWidth, canvasCssHeight);
 
   ctx.save();
   ctx.scale(viewScale, viewScale);
